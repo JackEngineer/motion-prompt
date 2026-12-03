@@ -1,0 +1,70 @@
+// Motion Prompt #255 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#255
+//
+// 翻牌显示（Split-flap） / 英文名：Split-flap display
+// 素材包：lp3 (落地页与网页效果（第 3 弹）) · 元素 15 · 类别：指针交互
+// 示例内容：黑色显示板上排列着 11 块字符翻牌，每块从中间分为上下两半并翻动，经过几个中间字符后，依次切换为 TOKYO 09:30 → PARIS 11:05 → SEOUL 13:40。
+// 动效规格：
+//   - 显示区域 511 × 170，排列 11 块 34 × 54 的字符翻牌，圆角半径 5，间距 4 px。单次循环 4.7 秒，每个 9.4 秒的包循环内播放 2 次。
+//   - 在 0.5、2.0 和 3.5 秒开始切换，依次为 TOKYO 09:30 → PARIS 11:05 → SEOUL 13:40 → 回到开头。第 i 个字符延迟 i × 0.045 秒开始。
+//   - 每次翻动耗时 0.09 秒。相同字符保持不动；不同字符经过中间字符翻动 3～5 次，最后停在新字符上。
+//   - 一次翻动的进度 f 为 0～1。底层上半部显示下一个字符，下半部显示当前字符。f < 0.5 时，当前字符的上半部以中线为轴纵向缩小、向下翻倒并变暗；从 f ≥ 0.5 起，下一个字符的下半部纵向展开、向下落下。
+//   - #156 悬停文字翻滚通过翻滚切换字符，#129 文字乱码效果通过随机字符替换。翻牌显示（Split-flap）呈现的是上下分开的翻牌实际翻落的形态。
+// 适用场景：适合旅行、活动或倒计时，用机械翻牌的质感切换地点、时间和数字。
+// 标签：机械翻牌、索拉里翻页显示牌、翻转、班次显示牌、文字、复古
+// 尺寸：539x208 px · 循环时长：9.4 秒
+// 依赖：共用辅助代码 lp3 -> ../../kit/lp3.js
+// 动态示例：../../../../index.html?lang=zh-Hans#255
+// 以上资源路径相对于本规格文件。
+//
+// cells[i](k, w, h, u)：k 为 CanvasRenderingContext2D（调用方已清空画布并用 save/restore 包裹），w、h 为尺寸，u 为秒数，范围 [0, cycle)。画面只取决于 u。
+// 以下为元素代码。CELLS、常量和辅助函数在 kit 中。
+
+// @element 15
+// 15 翻页字符：字符板沿中线翻转，经过若干过渡字符后停到目标字符；各列从左至右依次延迟。
+CELLS[14] = (k, w, h, u) => {
+  u = snapU(u);
+  frame(k, 1);
+  const WORDS = ['TOKYO 09:30', 'PARIS 11:05', 'SEOUL 13:40'];
+  const START = [0.5, 2.0, 3.5];                                        // 0→1、1→2、2→0 三次切换的开始时间。
+  const CH = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:';
+  const FL = 0.09, STAG = 0.045;                                        // 每次翻页 0.09 秒，相邻字符延迟 0.045 秒。
+  // 返回第 i 个字符在时间 u 的 [当前字符, 下一字符, 翻页进度]。
+  const state = i => {
+    let seg = 2; for (let s = 0; s < 3; s++) if (u >= START[s] + i * STAG) seg = s;
+    if (u < START[0] + i * STAG) seg = 2;
+    const from = WORDS[seg][i], to = WORDS[(seg + 1) % 3][i];
+    const t = u - START[seg] - i * STAG + (u < START[0] + i * STAG ? CYC : 0);
+    if (from === to) return [to, to, 0];
+    const nf = 3 + mod(i * 5 + seg, 3);                                // 包含过渡字符在内，共翻转 3～5 次。
+    const seq = [from]; for (let j = 1; j < nf; j++) seq.push(CH[mod(CH.indexOf(from) + j * 7 + i, CH.length)]); seq.push(to);
+    const step = Math.floor(t / FL);
+    if (step >= nf) return [to, to, 0];
+    return [seq[step], seq[step + 1], (t - step * FL) / FL];
+  };
+  view(k, () => {
+    k.fillStyle = C.blueBg; k.fillRect(0, 0, VW, VH);
+    k.fillStyle = C.ink; rr(k, 24, 30, 463, 110, 14); k.fill();
+    txt(k, 'DEPARTURES', 44, 52, `800 10px ${EN}`, C.blue, 'left', 'middle', '3px');
+    txt(k, '出发', 467, 52, `800 11px ${JP}`, 'rgba(255,255,255,.7)', 'right', 'middle');
+    const N = 11, FW = 34, FH = 54, G = 4, x0 = (VW - (N * FW + (N - 1) * G)) / 2, y0 = 66, mid = y0 + FH / 2;
+    const glyph = (c, x, i) => txt(k, c, x + FW / 2, mid + 1.5, `800 30px ${MONO}`, i >= 6 ? C.blueL : '#fff', 'center', 'middle');
+    const half = (c, x, i, top, sy = 1) => {       // 上半片或下半片，通过 sy 围绕中线缩放。
+      k.save(); k.beginPath(); k.rect(x, top ? y0 : mid, FW, FH / 2); k.clip();
+      k.translate(0, mid); k.scale(1, sy); k.translate(0, -mid);
+      k.fillStyle = C.mark; rr(k, x, y0, FW, FH, 5); k.fill(); glyph(c, x, i);
+      if (sy < 1) { k.fillStyle = `rgba(0,0,0,${0.35 * (1 - sy)})`; k.fillRect(x, y0, FW, FH); }
+      k.restore();
+    };
+    for (let i = 0; i < N; i++) {
+      const x = x0 + i * (FW + G), [a, b, f] = state(i);
+      if (f <= 0) { half(a, x, i, true); half(a, x, i, false); }
+      else {
+        half(b, x, i, true); half(a, x, i, false);                     // 底层上半片绘制下一字符，下半片绘制当前字符。
+        if (f < 0.5) half(a, x, i, true, 1 - f * 2);                   // 前半程翻下当前字符的上半片。
+        else half(b, x, i, false, f * 2 - 1);                          // 后半程展开下一字符的下半片。
+      }
+      k.fillStyle = C.ink; k.fillRect(x, mid - 0.75, FW, 1.5);
+    }
+    bars(k, 44, 128, 120, 1, 'rgba(255,255,255,.18)', 4);
+  });
+};

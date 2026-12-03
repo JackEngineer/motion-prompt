@@ -1,0 +1,66 @@
+// Motion Prompt #241 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#241
+//
+// 滚动叙事 / 英文名：Scrollytelling
+// 素材包：lp3 (落地页与网页效果（第 3 弹）) · 元素 01 · 类别：滚动与拖拽效果
+// 示例内容：滚动左侧文字栏时，右侧固定的天空画面会根据正在阅读的段落，从清晨变为正午，再变为夜晚，颜色、太阳、月亮和星星也随之变化。
+// 动效规格：
+//   - 显示区域为 511 × 170：左侧有三个文字段落（间隔 120 px），右侧为固定画面（252 × 146，圆角半径 10）。单次循环 4.7 秒（每个 9.4 秒的素材包周期循环两次）。
+//   - 滚动进度：0.25–1.05 秒从段落 0→1，1.85–2.65 秒从 1→2，3.6–4.4 秒从 2→0（cubic ease-in-out）。画面不随滚动移动（sticky）。
+//   - 画面是滚动位置 s（0–2）的连续函数：天空顶部 #E4ECFE → #9DB8F6 → #2F6BEB，底部白色 → #E4ECFE → #9DB8F6，山丘（#C9D8FB、#9DB8F6、#2F6BEB）以同样方式插值。白色太阳沿弧线升起并落下（在 s = 1.25–1.7 期间消失），月亮在 s = 1.45–1.95 期间出现，星星在 s = 1.35–1.95 期间出现。
+//   - 正在阅读的段落标题为黑色，其他标题淡为浅灰色（混合比例由 |s − step| × 1.4 决定）。画面左上角显示时间标签（07:00 / 12:00 / 21:00）。
+//   - #076 滚动固定（Pinning）指实现机制，即让某个区块保持原位；滚动叙事指叙事模式，即根据文字的每个段落重绘固定的图像。
+// 适用场景：适合“某处的一天”“制作过程”或数据叙事，让文字与图像配合，逐步展开内容。
+// 标签：滚动叙事、滚动、粘性定位、叙事、滚动驱动、固定插图
+// 尺寸：539x208 px · 循环时长：9.4 秒
+// 依赖：共用辅助代码 lp3 -> ../../kit/lp3.js
+// 动态示例：../../../../index.html?lang=zh-Hans#241
+// 以上资源路径相对于本规格文件。
+//
+// cells[i](k, w, h, u)：k 为 CanvasRenderingContext2D（调用方已清空画布并用 save/restore 包裹），w、h 为尺寸，u 为秒数，范围 [0, cycle)。画面只取决于 u。
+// 以下为元素代码。CELLS、常量和辅助函数在 kit 中。
+
+// @element 01
+// 01 滚动叙事：左侧文字向上滚动，右侧固定的天空从清晨切换到正午和夜晚。
+CELLS[0] = (k, w, h, u) => {
+  u = snapU(u);
+  frame(k, 0);
+  const s = steps([[0.25, 0], [1.05, 1], [1.85, 1], [2.65, 2], [3.6, 2], [4.4, 0]], u);   // 正在阅读的段落，范围为 0～2。
+  const STEP = [['07:00', '晨', '日出时分'], ['12:00', '午', '晴空万里'], ['21:00', '夜', '繁星初现']];
+  view(k, () => {
+    // 左侧文字列，每段滚动 120 像素。
+    k.save(); k.translate(0, -s * 120);
+    STEP.forEach(([tm, a, b], i) => {
+      const on = clamp(1 - Math.abs(s - i) * 1.4), y = 46 + i * 120;
+      txt(k, `0${i + 1}`, 28, y, `700 11px ${MONO}`, mix(C.g3, C.blue, on));
+      txt(k, `${a}  ${b}`, 28, y + 26, `800 19px ${JP}`, mix(C.g3, C.ink, on));
+      bars(k, 28, y + 40, 178, 3, mix(C.soft, C.faint, on));
+    });
+    k.restore();
+    // 右侧固定插图，不随文字滚动。
+    const X = 236, Y = 12, PW = 252, PH = 146;
+    k.save(); rr(k, X, Y, PW, PH, 10); k.clip();
+    const top = s < 1 ? mix(C.blueXL, C.blueM, s) : mix(C.blueM, C.blue, s - 1);
+    const bot = s < 1 ? mix('#FFFFFF', C.blueXL, s) : mix(C.blueXL, C.blueM, s - 1);
+    const g = k.createLinearGradient(0, Y, 0, Y + PH); g.addColorStop(0, top); g.addColorStop(1, bot); k.fillStyle = g; k.fillRect(X, Y, PW, PH);
+    // 夜晚的星星。
+    const st = clamp((s - 1.35) / 0.6), R = rng(241);
+    for (let i = 0; i < 22; i++) { const sx = X + R() * PW, sy = Y + R() * 80, a = st * (0.5 + 0.5 * R()); k.fillStyle = `rgba(255,255,255,${a})`; k.beginPath(); k.arc(sx, sy, 1 + R() * 1.2, 0, 7); k.fill(); }
+    // 太阳从清晨的左下方升到正午上方，再向右落下；随后出现月亮。
+    const th = Math.PI * (0.92 - 0.42 * Math.min(s, 1) - 0.5 * clamp(s - 1));
+    const sunA = 1 - clamp((s - 1.25) / 0.45);
+    k.fillStyle = rgba('#FFFFFF', sunA); k.beginPath(); k.arc(X + PW / 2 + Math.cos(th) * 104, Y + 118 - Math.sin(th) * 92, 17, 0, 7); k.fill();
+    k.fillStyle = rgba('#FFFFFF', sunA * 0.45); k.beginPath(); k.arc(X + PW / 2 + Math.cos(th) * 104, Y + 118 - Math.sin(th) * 92, 25, 0, 7); k.fill();
+    const mo = clamp((s - 1.45) / 0.5);
+    if (mo > 0) { const mx = X + 192, my = Y + 40 + (1 - mo) * 30; k.fillStyle = rgba('#FFFFFF', mo * 0.25); k.beginPath(); k.arc(mx, my, 22, 0, 7); k.fill(); k.fillStyle = rgba('#FFFFFF', mo); k.beginPath(); k.arc(mx, my, 13, 0, 7); k.fill(); k.fillStyle = rgba(C.blueL, mo); k.beginPath(); k.arc(mx - 4, my - 3, 3, 0, 7); k.arc(mx + 4, my + 4, 2, 0, 7); k.fill(); }
+    // 山丘颜色也随时间变化。
+    const h1 = s < 1 ? mix(C.blueL, C.blueM, s) : mix(C.blueM, C.blueL, s - 1), h2 = s < 1 ? mix(C.blueM, C.blue, s) : mix(C.blue, C.blueM, s - 1);
+    k.fillStyle = h1; k.beginPath(); k.moveTo(X, Y + PH); k.quadraticCurveTo(X + 70, Y + 96, X + 150, Y + 116); k.quadraticCurveTo(X + 210, Y + 128, X + PW, Y + 104); k.lineTo(X + PW, Y + PH); k.fill();
+    k.fillStyle = h2; k.beginPath(); k.moveTo(X, Y + 128); k.quadraticCurveTo(X + 110, Y + 112, X + PW, Y + 136); k.lineTo(X + PW, Y + PH); k.lineTo(X, Y + PH); k.fill();
+    // 显示最接近当前段落的时刻。
+    const near = Math.round(s), la = clamp(1 - Math.abs(s - near) * 3);
+    k.fillStyle = `rgba(255,255,255,${0.88 * la})`; rr(k, X + 12, Y + 12, 58, 22, 11); k.fill();
+    txt(k, STEP[near][0], X + 41, Y + 23.5, `700 11px ${MONO}`, rgba(C.ink, la), 'center', 'middle');
+    k.restore();
+    sbar(k, s / 2, 0.42);
+  });
+};

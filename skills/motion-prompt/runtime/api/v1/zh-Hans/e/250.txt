@@ -1,0 +1,69 @@
+// Motion Prompt #250 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#250
+//
+// 全息卡片 / 英文名：Holographic card
+// 素材包：lp3 (落地页与网页效果（第 3 弹）) · 元素 10 · 类别：指针交互
+// 示例内容：在浅色页面上，卡片朝着环绕移动的光标倾斜。镭射箔光泽（本例为不同深浅的蓝色，真实卡片为彩虹色）、细斜线和白色反光都随光标移动，让颜色随角度变化。
+// 动效规格：
+//   - 显示区域为 511 × 170：浅色页面上放置一张 172 × 112 的卡片（圆角半径 10）。单次循环 4.7 秒（每个 9.4 秒的素材包周期循环两次）。
+//   - 光标沿 8 字形移动：x = 255 + 112·sin(2πt/4.7)，y = 86 + 40·sin(4πt/4.7)；nx 和 ny 为映射至 −1…1 的光标位置。
+//   - 倾斜：横向 ry = nx × 0.42 rad（约 24°），上下 rx = −ny × 0.3 rad。绘制时按 cos(ry) 和 cos(rx) 压缩，再用 sin × 0.16 的错切模拟透视；阴影向相反方向移动 14 px。
+//   - 镭射箔：在蓝色底层（#9DB8F6 → #2F6BEB）上，以 overlay 模式（不透明度 0.95）叠加蓝白色线性渐变，色带偏移 nx × 70 + ny × 30 px，并以 soft-light 模式叠加每隔 5 px 一条的斜线。
+//   - 反光：以 screen 模式，在朝向光标的一侧绘制半径 90 的白色径向光（相对中心偏移 nx × 70、ny × 40）。与 #153 3D 倾斜不同，重点是随角度移动的镭射箔光泽（真实卡片为彩虹色，本例用蓝色深浅表现）。
+// 适用场景：适合会员卡、门票或限量商品等，需要体现特别感与收藏价值的内容。
+// 标签：全息效果、全息、烫箔、卡片、倾斜、彩虹色、悬停
+// 尺寸：539x208 px · 循环时长：9.4 秒
+// 依赖：共用辅助代码 lp3 -> ../../kit/lp3.js
+// 动态示例：../../../../index.html?lang=zh-Hans#250
+// 以上资源路径相对于本规格文件。
+//
+// cells[i](k, w, h, u)：k 为 CanvasRenderingContext2D（调用方已清空画布并用 save/restore 包裹），w、h 为尺寸，u 为秒数，范围 [0, cycle)。画面只取决于 u。
+// 以下为元素代码。CELLS、常量和辅助函数在 kit 中。
+
+// @element 10
+// 10 全息卡片：卡片随光标倾斜，彩虹箔面和反光追随光标移动。
+CELLS[9] = (k, w, h, u) => {
+  u = snapU(u);
+  frame(k, 1);
+  const cx = 255 + 112 * Math.sin(W1 * u), cy = 86 + 40 * Math.sin(2 * W1 * u);     // 光标沿八字路径移动。
+  const nx = (cx - 255) / 112, ny = (cy - 86) / 40;                                  // -1〜1
+  const ry = nx * 0.42, rx = -ny * 0.3;                                              // 倾斜角度，单位为弧度。
+  view(k, () => {
+    const bg = k.createRadialGradient(255, 80, 10, 255, 80, 300); bg.addColorStop(0, '#FFFFFF'); bg.addColorStop(1, C.blueXL); k.fillStyle = bg; k.fillRect(0, 0, VW, VH);
+    const CWd = 172, CHd = 112;
+    const [c, g, sc] = layer(k, 'holo', CWd, CHd);
+    // 卡片底色。
+    const base = g.createLinearGradient(0, 0, CWd, CHd); base.addColorStop(0, C.blueM); base.addColorStop(1, C.blue); g.fillStyle = base; rr(g, 0, 0, CWd, CHd, 10); g.fill();
+    // 彩虹箔带随光标横坐标移动。
+    g.save(); rr(g, 0, 0, CWd, CHd, 10); g.clip();
+    const off = nx * 70 + ny * 30;
+    const fo = g.createLinearGradient(-60 + off, -40, 120 + off, 150);
+    [C.blue, C.blueL, '#FFFFFF', C.blueM, C.blue, C.blueXL, C.blueL].forEach((col, i) => fo.addColorStop(i / 6, col));
+    g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.95; g.fillStyle = fo; g.fillRect(0, 0, CWd, CHd);
+    // 细密斜线，只在高光带内明显显示。
+    g.globalCompositeOperation = 'soft-light'; g.globalAlpha = 0.7; g.strokeStyle = '#fff'; g.lineWidth = 1;
+    for (let i = -CHd; i < CWd; i += 5) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + CHd, CHd); g.stroke(); }
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    // 星形角色图案。
+    g.save(); g.translate(CWd / 2, 52); g.fillStyle = C.blueL; g.beginPath();
+    for (let i = 0; i < 10; i++) { const r = i % 2 ? 13 : 30, a = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+    g.closePath(); g.fill(); g.fillStyle = C.ink; [-7, 7].forEach(ex => { g.beginPath(); g.arc(ex, 0, 2.6, 0, 7); g.fill(); }); g.restore();
+    g.fillStyle = C.blue; rr(g, 10, 10, 44, 15, 7.5); g.fill(); txt(g, '★ RARE', 32, 18, `800 8.5px ${EN}`, '#fff', 'center', 'middle');
+    txt(g, 'No.241', 12, CHd - 12, `700 9px ${MONO}`, 'rgba(255,255,255,.85)');
+    txt(g, 'STARLING', CWd - 12, CHd - 12, `800 11px ${EN}`, '#fff', 'right', 'alphabetic', '1.5px');
+    // 光标所在侧的白色反光。
+    const gx = CWd / 2 + nx * 70, gy = CHd / 2 + ny * 40;
+    const gl = g.createRadialGradient(gx, gy, 2, gx, gy, 90); gl.addColorStop(0, 'rgba(255,255,255,.55)'); gl.addColorStop(1, 'rgba(255,255,255,0)');
+    g.globalCompositeOperation = 'screen'; g.fillStyle = gl; g.fillRect(0, 0, CWd, CHd); g.globalCompositeOperation = 'source-over';
+    g.restore(); g.restore();
+    // 卡片投影。
+    k.save(); k.fillStyle = 'rgba(30,30,33,.16)'; k.filter = 'none';
+    k.beginPath(); k.ellipse(255 - nx * 14, 160, 78, 6, 0, 0, 7); k.fill(); k.restore();
+    // 通过分条绘制模拟透视，向远处倾斜的一侧略微收窄。
+    k.save(); k.translate(255, 84);
+    k.transform(Math.cos(ry), Math.sin(ry) * 0.16, -Math.sin(rx) * 0.16, Math.cos(rx), 0, 0);
+    k.drawImage(c, -CWd / 2, -CHd / 2, CWd, CHd);
+    k.strokeStyle = 'rgba(255,255,255,.45)'; k.lineWidth = 1; rr(k, -CWd / 2 + 0.5, -CHd / 2 + 0.5, CWd - 1, CHd - 1, 10); k.stroke();
+    k.restore();
+    cursor(k, cx, cy, 0, C.ink);
+  });
+};

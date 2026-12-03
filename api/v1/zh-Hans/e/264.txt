@@ -1,0 +1,62 @@
+// Motion Prompt #264 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#264
+//
+// CRT 显像管效果 / 英文名：CRT effect
+// 素材包：lp3 (落地页与网页效果（第 3 弹）) · 元素 24 · 类别：背景与质感
+// 示例内容：深色圆角屏幕内，发光的 PLAY 字样略微错位，晕染出蓝色和浅蓝色。横向扫描线和细蓝色竖纹覆盖其上，一道亮带向下滚动，四角变暗，呈现 CRT 显像管效果。
+// 动效规格：
+//   - 显示区域 511 × 170，屏幕 479 × 146，圆角半径 24。单次循环 4.7 秒，每个 9.4 秒的包循环内播放 2 次。
+//   - 文字 PLAY 为 64 px，先以 lighter 混合叠加向左偏移 1.6 px 的蓝色 #2F6BEB 和向右偏移 1.6 px 的中蓝 #9DB8F6，再绘制白色文字，光晕模糊为 10。整体亮度在 0.93～1 之间闪烁，频率为 2πt/4.7 的 12 倍。
+//   - 竖纹每隔 3 px 绘制 1 px 线，使用 3 种蓝色 #2F6BEB、#9DB8F6、#E4ECFE，不透明度 0.05～0.1。使用红、绿、蓝竖纹会更接近真实显像管。扫描线每隔 3 px 绘制 1 px、32% 黑色的线。
+//   - 滚动亮带高 48 px，中心为 8% 白色，在 4.7 秒内从屏幕上方外侧移动到下方外侧。四角在距中心半径 SH × 0.45 到 SW × 0.62 之间从 0 → 65% 黑色。“PRESS START”仅在 sin(4 · 2πt/4.7) > −0.2 时显示。
+//   - #023 故障效果是画面短暂的故障，#118 胶片颗粒是胶片的纹理；CRT 显像管效果则始终叠加显像管本身的显示特征。
+// 适用场景：适合游戏、音乐或活动公告，呈现复古、热闹的感觉。
+// 标签：显像管、扫描线、复古、VHS 录像带、街机、色差
+// 尺寸：539x208 px · 循环时长：9.4 秒
+// 依赖：共用辅助代码 lp3 -> ../../kit/lp3.js
+// 动态示例：../../../../index.html?lang=zh-Hans#264
+// 以上资源路径相对于本规格文件。
+//
+// cells[i](k, w, h, u)：k 为 CanvasRenderingContext2D（调用方已清空画布并用 save/restore 包裹），w、h 为尺寸，u 为秒数，范围 [0, cycle)。画面只取决于 u。
+// 以下为元素代码。CELLS、常量和辅助函数在 kit 中。
+
+// @element 24
+// 24 CRT 效果：叠加水平扫描线、细竖纹、字符色差与辉光、向下滚动的亮带及四角暗角。
+CELLS[23] = (k, w, h, u) => {
+  u = snapU(u);
+  frame(k, 2);
+  const ph = W1 * u;
+  view(k, () => {
+    k.fillStyle = C.desk; k.fillRect(0, 0, VW, VH);
+    const X = 16, Y = 12, SW = VW - 32, SH = VH - 24;
+    k.save(); rr(k, X, Y, SW, SH, 24); k.clip();
+    const sg = k.createRadialGradient(X + SW / 2, Y + SH / 2, 10, X + SW / 2, Y + SH / 2, SW * 0.6); sg.addColorStop(0, C.mark); sg.addColorStop(1, C.ink); k.fillStyle = sg; k.fillRect(X, Y, SW, SH);
+    // 将两层偏蓝字符分别左右偏移 1.6 像素，模拟色差。
+    const flick = 0.93 + 0.07 * (0.5 + 0.5 * Math.sin(12 * ph));
+    const draw = (dx, col, a) => {
+      k.save(); k.globalAlpha = a * flick; k.shadowColor = col; k.shadowBlur = 10;
+      txt(k, 'PLAY', X + SW / 2 + dx, Y + 74, `900 64px ${MONO}`, col, 'center', 'middle', '6px');
+      if (dx === 0) { k.shadowColor = C.blueM; k.shadowBlur = 4; txt(k, 'HI-SCORE 024100', X + SW / 2, Y + 26, `700 11px ${MONO}`, C.blueM, 'center', 'middle', '2px'); }
+      k.restore();
+    };
+    k.globalCompositeOperation = 'lighter';
+    draw(-1.6, C.blue, 0.9); draw(1.6, C.blueM, 0.8);
+    k.globalCompositeOperation = 'source-over';
+    draw(0, '#fff', 0.9);
+    if (Math.sin(4 * ph) > -0.2) txt(k, '▶ PRESS START', X + SW / 2, Y + 122, `700 12px ${MONO}`, C.blueL, 'center', 'middle', '2px');
+    // 模拟显像管三色子像素的竖向条纹。
+    const RGB = [rgba(C.blue, 0.1), rgba(C.blueM, 0.06), rgba(C.blueXL, 0.05)];
+    for (let x = X; x < X + SW; x += 3) for (let c = 0; c < 3; c++) { k.fillStyle = RGB[c]; k.fillRect(x + c, Y, 1, SH); }
+    // 水平扫描线。
+    k.fillStyle = 'rgba(0,0,0,.32)'; for (let y = Y; y < Y + SH; y += 3) k.fillRect(X, y + 2, SW, 1);
+    // 亮带在 4.7 秒内从上向下移动一次。
+    const by = Y - 40 + (SH + 80) * (u / CYC);
+    const bg2 = k.createLinearGradient(0, by - 24, 0, by + 24); bg2.addColorStop(0, 'rgba(255,255,255,0)'); bg2.addColorStop(0.5, 'rgba(255,255,255,.08)'); bg2.addColorStop(1, 'rgba(255,255,255,0)');
+    k.fillStyle = bg2; k.fillRect(X, by - 24, SW, 48);
+    // 四角暗角与玻璃反光。
+    const vg = k.createRadialGradient(X + SW / 2, Y + SH / 2, SH * 0.45, X + SW / 2, Y + SH / 2, SW * 0.62); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.65)');
+    k.fillStyle = vg; k.fillRect(X, Y, SW, SH);
+    k.fillStyle = 'rgba(255,255,255,.05)'; k.beginPath(); k.ellipse(X + SW * 0.3, Y + 10, SW * 0.32, 20, -0.05, 0, 7); k.fill();
+    k.restore();
+    k.strokeStyle = C.g3; k.lineWidth = 2; rr(k, X, Y, SW, SH, 24); k.stroke();
+  });
+};

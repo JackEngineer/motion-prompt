@@ -1,0 +1,63 @@
+// Motion Prompt #244 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#244
+//
+// 分屏反向滚动 / 英文名：Multi-scroll (split scrolling)
+// 素材包：lp3 (落地页与网页效果（第 3 弹）) · 元素 04 · 类别：滚动与拖拽效果
+// 示例内容：屏幕分为两列。滚动时，左侧彩色标题向上移动，右侧图片向下移动，三组内容依次对齐，然后反向回到第一组。
+// 动效规格：
+//   - 显示区域为 511 × 170，分成宽度各为 255.5 px 的两列；每组内容高一屏（170）。单次循环 4.7 秒（每个 9.4 秒的素材包周期循环两次）。
+//   - 内容组索引 s：0.35–1.15 秒从 0→1，1.95–2.75 秒从 1→2，3.6–4.45 秒从 2→0（cubic ease-in-out）。
+//   - 左列将第 i 组放在 y = (i − s) × 170，右列放在 y = (s − i) × 170（右列内容自下而上排列，因此移动方向相反）。每次切换时，两列均移动 170 px。
+//   - 内容组：01 COLOR（蓝色 #2F6BEB）、02 SHAPE（浅蓝色 #C9D8FB）、03 MOTION（中蓝色 #9DB8F6）。中间有白色分隔线，三个圆点标示当前组，移动时显示方向相反的箭头。
+//   - 与 #144 分屏（并排展示不同部分）不同，分屏反向滚动会在滚动时让两列沿相反方向移动。
+// 适用场景：适合品牌或项目页面，每屏将一张图片与一个标题配对，并通过鲜明的切换效果衔接内容。
+// 标签：多栏滚动、分屏滚动、反向、分栏、滚动、整屏滚动
+// 尺寸：539x208 px · 循环时长：9.4 秒
+// 依赖：共用辅助代码 lp3 -> ../../kit/lp3.js
+// 动态示例：../../../../index.html?lang=zh-Hans#244
+// 以上资源路径相对于本规格文件。
+//
+// cells[i](k, w, h, u)：k 为 CanvasRenderingContext2D（调用方已清空画布并用 save/restore 包裹），w、h 为尺寸，u 为秒数，范围 [0, cycle)。画面只取决于 u。
+// 以下为元素代码。CELLS、常量和辅助函数在 kit 中。
+
+// @element 04
+// 04 分栏反向滚动：左右两列反向移动，使下一组内容同时对齐。
+CELLS[3] = (k, w, h, u) => {
+  u = snapU(u);
+  frame(k, 0);
+  const s = steps([[0.35, 0], [1.15, 1], [1.95, 1], [2.75, 2], [3.6, 2], [4.45, 0]], u);   // 当前组，范围为 0～2。
+  const HW = VW / 2;
+  const SEC = [[C.blue, '01', 'COLOR', 0], [C.blueL, '02', 'SHAPE', 1], [C.blueM, '03', 'MOTION', 3]];
+  view(k, () => {
+    // 左列按 0、1、2 自上而下排列，向上移动。
+    k.save(); k.beginPath(); k.rect(0, 0, HW, VH); k.clip();
+    SEC.forEach(([col, no, word], i) => {
+      const y = (i - s) * VH;
+      if (y > VH || y < -VH) return;
+      k.fillStyle = col; k.fillRect(0, y, HW, VH);
+      const dark = col === C.blueL || col === C.blueM;
+      txt(k, no, 28, y + 44, `700 12px ${MONO}`, dark ? C.ink : 'rgba(255,255,255,.75)');
+      txt(k, word, 26, y + 96, `900 40px ${EN}`, dark ? C.ink : '#fff', 'left', 'alphabetic', '1px');
+      bars(k, 28, y + 116, 150, 2, dark ? 'rgba(30,30,33,.25)' : 'rgba(255,255,255,.45)');
+    });
+    k.restore();
+    // 右列按 2、1、0 自上而下排列，向下移动。
+    k.save(); k.beginPath(); k.rect(HW, 0, HW, VH); k.clip();
+    SEC.forEach(([col, no, word, v], i) => {
+      const y = (s - i) * VH;
+      if (y > VH || y < -VH) return;
+      art(k, HW, y, HW, VH, v, 0);
+    });
+    k.restore();
+    // 中央分隔线与组别标记。
+    k.fillStyle = '#fff'; k.fillRect(HW - 1, 0, 2, VH);
+    for (let i = 0; i < 3; i++) { const on = clamp(1 - Math.abs(s - i) * 1.5); k.fillStyle = `rgba(255,255,255,${0.45 + 0.55 * on})`; k.beginPath(); k.arc(HW, 58 + i * 27, 3.5 + 2 * on, 0, 7); k.fill(); k.strokeStyle = 'rgba(30,30,33,.25)'; k.lineWidth = 1; k.stroke(); }
+    // 移动时显示方向相反的箭头。
+    const ds = steps([[0.35, 0], [1.15, 1], [1.95, 1], [2.75, 2], [3.6, 2], [4.45, 0]], u + 0.02) - s;
+    if (Math.abs(ds) > 1e-4) {
+      const d = ds > 0 ? 1 : -1;
+      k.fillStyle = '#fff';
+      const tri = (x, y, up) => { k.beginPath(); k.moveTo(x, y + (up ? -7 : 7)); k.lineTo(x - 8, y + (up ? 5 : -5)); k.lineTo(x + 8, y + (up ? 5 : -5)); k.fill(); };
+      tri(HW - 22, 146, d > 0); tri(HW + 22, 146, d < 0);
+    }
+  });
+};

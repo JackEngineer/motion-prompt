@@ -323,7 +323,7 @@ async function browserPick(base) {
   await assert.rejects(request(new URL(pick.url).origin));
   assert.deepEqual(external, []); assert.deepEqual(errors, []); assert.deepEqual(badResponses, []);
   await context.close();
-  passed(`${base === installed ? '复制技能' : '完整仓库'}浏览器：两页中英切换、日语旧链接与缓存回退、双语详情复制、十包预览、27张图、双语搜索、60项中英复制分批和无令牌分享、第61项限制与375px超量恢复、跨包乱序中文备注真实回传`);
+  passed(`${base === installed ? '复制技能' : '完整仓库'}浏览器：两页中英切换、日语旧链接与缓存回退、双语详情复制、${catalog.packs.length} 个素材包预览、27张图、双语搜索、60项中英复制分批和无令牌分享、第61项限制与375px超量恢复、跨包乱序中文备注真实回传`);
 }
 
 try {

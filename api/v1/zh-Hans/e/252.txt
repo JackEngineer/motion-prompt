@@ -1,0 +1,57 @@
+// Motion Prompt #252 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#252
+//
+// 流体模拟 / 英文名：Fluid simulation
+// 素材包：lp3 (落地页与网页效果（第 3 弹）) · 元素 12 · 类别：指针交互
+// 示例内容：光标在浅色页面上移动时，会沿路径释放多种深浅的蓝色烟雾，烟雾旋转、扩散并逐渐消散。
+// 动效规格：
+//   - 显示区域为 511 × 170，背景为浅蓝色（#F1F5FF）。单次循环 4.7 秒（每个 9.4 秒的素材包周期循环两次）。画面在 128 × 43 网格上计算，再平滑拉伸。
+//   - 光标沿 8 字形移动：x = 255 + 170·sin(2πt/4.7)，y = 86 + 48·sin(4πt/4.7)。每 0.1175 秒在光标位置释放一团烟雾，按蓝色、中蓝色、蓝色、浅蓝色、中蓝色的顺序循环。
+//   - 烟雾存留 1.4 秒：半径 12 + 30 × age，强度 exp(−2.1 × age)（最初 0.1 秒从 0 → 1）。烟雾中心以 26 px/s 的速度沿螺旋向外漂移，并以 10 px/s 的速度上升。
+//   - 每个网格单元累加权重 e = strength × exp(−distance² / radius²)，以 min(1, Σe × 1.6) 为比例，从背景色混合至烟雾颜色的加权平均值。使用 sin 和 cos 扭曲网格坐标（7 px 和 6 px），营造流动效果。
+//   - 真正的流体模拟会逐帧求解速度场；本例以时间函数替代。#013 液态动效是形状柔和地运动，这里则是彩色烟雾相互混合。
+// 适用场景：适合音乐、艺术或科技类落地页，让与首屏互动本身成为乐趣。
+// 标签：流体、模拟、WebGL、光标、烟雾、墨水、交互背景
+// 尺寸：539x208 px · 循环时长：9.4 秒
+// 依赖：共用辅助代码 lp3 -> ../../kit/lp3.js
+// 动态示例：../../../../index.html?lang=zh-Hans#252
+// 以上资源路径相对于本规格文件。
+//
+// cells[i](k, w, h, u)：k 为 CanvasRenderingContext2D（调用方已清空画布并用 save/restore 包裹），w、h 为尺寸，u 为秒数，范围 [0, cycle)。画面只取决于 u。
+// 以下为元素代码。CELLS、常量和辅助函数在 kit 中。
+
+// @element 12
+// 12 流体模拟：光标路径生成彩色烟雾，烟雾旋转扩散并逐渐变淡。
+CELLS[11] = (k, w, h, u) => {
+  u = snapU(u);
+  frame(k, 1);
+  const pos = t => [255 + 170 * Math.sin(W1 * t), 86 + 48 * Math.sin(2 * W1 * t)];   // 光标沿八字路径移动。
+  const DT = CYC / 40, LIFE = 1.4;
+  const COL = [C.blue, C.blueM, C.blue, C.blueL, C.blueM].map(hex);
+  // 每 0.1175 秒生成一个烟雾粒子，存活 1.4 秒。
+  const B = [];
+  for (let n = Math.floor(u / DT) - Math.ceil(LIFE / DT); n <= Math.floor(u / DT); n++) {
+    const t0 = n * DT, age = u - t0; if (age < 0 || age > LIFE) continue;
+    const m = mod(n, 40), [x, y] = pos(t0), a = m * 0.9 + age * 2.4;
+    const r = 12 + 30 * age, wgt = Math.exp(-age * 2.1) * clamp(age / 0.1);
+    B.push([x + Math.cos(a) * 26 * age, y + Math.sin(a) * 26 * age - 10 * age, r, wgt, COL[mod(m, 5)]]);
+  }
+  view(k, () => {
+    const NX = 128, NY = 43, sx = VW / NX, sy = VH / NY, ph = W1 * u;
+    const bg = hex(C.blueBg);
+    field(k, 'fluid', 0, 0, VW, VH, NX, NY, (i, j) => {
+      let px = (i + 0.5) * sx, py = (j + 0.5) * sy;
+      // 扭曲采样坐标，模拟旋涡流动。
+      px += 7 * Math.sin(py * 0.07 + ph * 2); py += 6 * Math.cos(px * 0.05 - ph);
+      let r = 0, g = 0, b = 0, sw = 0;
+      for (const [bx, by, br, bw, c] of B) {
+        const dx = px - bx, dy = py - by, e = bw * Math.exp(-(dx * dx + dy * dy) / (br * br));
+        if (e < 0.003) continue; r += c[0] * e; g += c[1] * e; b += c[2] * e; sw += e;
+      }
+      if (sw <= 0) return `rgb(${bg[0]},${bg[1]},${bg[2]})`;
+      const q = Math.min(1, sw * 1.6);                                  // 烟雾浓度；颜色由重叠粒子的加权平均决定。
+      return `rgb(${lerp(bg[0], r / sw, q) | 0},${lerp(bg[1], g / sw, q) | 0},${lerp(bg[2], b / sw, q) | 0})`;
+    });
+    txt(k, 'Touch the color.', 30, 150, `800 15px ${EN}`, C.ink);
+    const [cx, cy] = pos(u); cursor(k, cx, cy, 0, C.ink);
+  });
+};

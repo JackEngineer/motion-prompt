@@ -1,0 +1,51 @@
+// Motion Prompt #243 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#243
+//
+// 滚动速度倾斜 / 英文名：Velocity skew
+// 素材包：lp3 (落地页与网页效果（第 3 弹）) · 元素 03 · 类别：滚动与拖拽效果
+// 示例内容：三列图片向上滚动。滚动越快，图片倾斜越大；停止后恢复平直。右下角显示当前角度。
+// 动效规格：
+//   - 显示区域为 511 × 170：三列 130 × 96 的图片（圆角半径 8），纵向间隔 120 px。单次循环 4.7 秒（每个 9.4 秒的素材包周期循环两次）。每次循环移动 720 px（六行），回到相同布局。
+//   - 滚动：0.25–1.25 秒移动 +240 px，1.95–2.55 秒移动 +240 px，3.25–4.45 秒移动 +240 px（cubic ease-in-out）；第二次移动最快。
+//   - 通过前后各 1/60 秒的位置差计算速度 v（px/s）；倾斜角为 clamp(v / 130, 0, 9)°，以每张图片的中心为基点执行 skewY。速度下降时，角度按同一公式回到 0。
+//   - 峰值（cubic ease-in-out 的峰值速度为平均速度的 3 倍）：第一次约 720 px/s → 约 5.5°，第二次约 1200 px/s → 9°（上限），第三次约 600 px/s → 约 4.6°。右下角标签显示角度。
+//   - 常见做法是逐帧测量滚动速度，将其用于倾斜变换，并缓动回到 0（如 GSAP 的 Velocity Skew 示例）。
+// 适用场景：适合在作品集、时尚或摄影网站中，让图片列表呈现快速移动的速度感和物理感。
+// 标签：运动速度、倾斜、滚动、图库、GSAP 动画、速度
+// 尺寸：539x208 px · 循环时长：9.4 秒
+// 依赖：共用辅助代码 lp3 -> ../../kit/lp3.js
+// 动态示例：../../../../index.html?lang=zh-Hans#243
+// 以上资源路径相对于本规格文件。
+//
+// cells[i](k, w, h, u)：k 为 CanvasRenderingContext2D（调用方已清空画布并用 save/restore 包裹），w、h 为尺寸，u 为秒数，范围 [0, cycle)。画面只取决于 u。
+// 以下为元素代码。CELLS、常量和辅助函数在 kit 中。
+
+// @element 03
+// 03 速度倾斜：滚动越快，图片倾斜越大；停止后恢复直立。
+CELLS[2] = (k, w, h, u) => {
+  u = snapU(u);
+  frame(k, 0);
+  const Y = t => steps([[0.25, 0], [1.25, 240], [1.95, 240], [2.55, 480], [3.25, 480], [4.45, 720]], t);   // 滚动量，每个周期前进 720 像素，即六段。
+  const y = Y(u), dt = 1 / 60;
+  const Ys = t => Y(t) + 720 * Math.floor(t / CYC);                    // 跨周期连续的滚动量。
+  const v = (Ys(u + dt) - Ys(u - dt)) / (2 * dt);                       // 滚动速度，单位为像素每秒。
+  const sk = clamp(v / 130, 0, 9) * Math.PI / 180;                      // 每增加 130 像素每秒倾斜 1°，最大为 9°。
+  view(k, () => {
+    k.fillStyle = '#fff'; k.fillRect(0, 0, VW, VH);
+    const COLS = [40, 190, 340], TW = 130, TH = 96, PITCH = 120;
+    for (let c = 0; c < 3; c++) {
+      const off = mod(y + c * 40, PITCH * 6);
+      for (let r = -1; r < 3; r++) {
+        const row = r + Math.floor(off / PITCH), ty = r * PITCH - mod(off, PITCH) + 14;
+        const v2 = mod(row * 3 + c, 6);
+        k.save(); k.translate(COLS[c] + TW / 2, ty + TH / 2); k.transform(1, Math.tan(sk), 0, 1, 0, 0);
+        art(k, -TW / 2, -TH / 2, TW, TH, v2, 8);
+        k.restore();
+      }
+    }
+    // 右下角速度刻度。
+    k.fillStyle = 'rgba(30,30,33,.82)'; rr(k, 380, 136, 112, 24, 12); k.fill();
+    txt(k, 'skew', 394, 148.5, `600 10px ${MONO}`, 'rgba(255,255,255,.7)', 'left', 'middle');
+    txt(k, `${(sk * 180 / Math.PI).toFixed(1)}°`, 478, 148.5, `700 11px ${MONO}`, C.blueL, 'right', 'middle');
+    sbar(k, mod(y, 720) / 720, 0.25);
+  });
+};

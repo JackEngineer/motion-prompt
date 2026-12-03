@@ -1,0 +1,58 @@
+// Motion Prompt #256 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#256
+//
+// FLIP 动画 / 英文名：FLIP animation
+// 素材包：lp3 (落地页与网页效果（第 3 弹）) · 元素 16 · 类别：指针交互
+// 示例内容：按下“照片”后，插画卡片缩小消失，剩下的照片卡片从原位置滑入空位、重新排列。按下“全部”则反向播放，恢复原来的布局。
+// 动效规格：
+//   - 显示区域 511 × 170，106 × 52 的卡片按 4 列 × 2 行排列，圆角半径 7，横向步距 118、纵向步距 62，上方有 3 个筛选按钮。单次循环 4.7 秒，每个 9.4 秒的包循环内播放 2 次。
+//   - 0.6 秒时按下“照片”。0.6～0.85 秒内，4 张插画缩放 1 → 0.75、不透明度 1 → 0，使用 cubic ease-out；0.75～1.4 秒内，4 张照片从原位置移动到紧凑排列的位置，使用 cubic ease-in-out。
+//   - 2.6 秒时按下“全部”。照片在 2.6～3.2 秒内回到原位置，插画在 3.0～3.35 秒内重新出现。数量显示在 8 项 ↔ 4 项之间切换。
+//   - 卡片移动期间，在原位置 First 保留虚线轮廓，显示卡片从哪里移来。
+//   - FLIP = First（原位置）、Last（新位置）、Invert（用 transform 抵消位置差）、Play（将 transform 动画恢复到 0）。这是一种利用位置差为布局变化制作动画的方法。
+// 适用场景：适合筛选、排序、添加或删除引起列表布局变化的场景，让用户看清每个项目移动到了哪里。
+// 标签：翻转、布局动画、筛选、随机重排、网格、转场
+// 尺寸：539x208 px · 循环时长：9.4 秒
+// 依赖：共用辅助代码 lp3 -> ../../kit/lp3.js
+// 动态示例：../../../../index.html?lang=zh-Hans#256
+// 以上资源路径相对于本规格文件。
+//
+// cells[i](k, w, h, u)：k 为 CanvasRenderingContext2D（调用方已清空画布并用 save/restore 包裹），w、h 为尺寸，u 为秒数，范围 [0, cycle)。画面只取决于 u。
+// 以下为元素代码。CELLS、常量和辅助函数在 kit 中。
+
+// @element 16
+// 16 FLIP 动画：筛选时不匹配的卡片缩小消失，其余卡片从旧位置平滑移动到新位置。
+CELLS[15] = (k, w, h, u) => {
+  u = snapU(u);
+  frame(k, 1);
+  const TYPE = [0, 1, 0, 1, 1, 0, 0, 1], V = [1, 0, 4, 2, 3, 1, 4, 5];   // 0 为照片（山形），1 为插画（圆与条纹）。
+  const slot = n => [24 + (n % 4) * 118, 44 + Math.floor(n / 4) * 62];
+  const after = []; let c = 0; TYPE.forEach((t, i) => { after[i] = t === 0 ? c++ : -1; });
+  // 0.6 秒点击照片，0.6～0.85 秒插画消失，0.75～1.4 秒照片移动；2.6 秒返回全部，2.6～3.2 秒复位，3.0～3.35 秒插画出现。
+  const mv = eIO(P(u, 0.75, 1.4)) * (1 - eIO(P(u, 2.6, 3.2)));
+  const gone = eOut(P(u, 0.6, 0.85)) * (1 - eOut(P(u, 3.0, 3.35)));
+  const [cx, cy] = path([[0, 430, 140], [0.45, 130, 26], [1.4, 130, 26], [2.0, 320, 150], [2.45, 62, 26], [3.4, 62, 26], [4.4, 430, 140]], u);
+  const press = Math.max(clamp(1 - Math.abs(u - 0.6) / 0.08), clamp(1 - Math.abs(u - 2.6) / 0.08));
+  const sel = u >= 0.6 && u < 2.6 ? 1 : 0;
+  view(k, () => {
+    k.fillStyle = '#fff'; k.fillRect(0, 0, VW, VH);
+    ['全部', '照片', '插画'].forEach((s, i) => {
+      const x = 24 + i * 72, on = i === (sel ? 1 : 0);
+      k.fillStyle = on ? C.ink : C.soft; rr(k, x, 12, 64, 22, 11); k.fill();
+      txt(k, s, x + 32, 23.5, `700 10.5px ${JP}`, on ? '#fff' : C.ink, 'center', 'middle');
+    });
+    txt(k, `${sel ? 4 : 8} 项`, 487, 23.5, `600 10px ${JP}`, C.sub, 'right', 'middle');
+    for (let i = 0; i < 8; i++) {
+      const [x0, y0] = slot(i);
+      if (TYPE[i] === 1) {
+        if (gone >= 1) continue;
+        const s = 1 - 0.25 * gone; k.save(); k.globalAlpha = 1 - gone; k.translate(x0 + 53, y0 + 26); k.scale(s, s); art(k, -53, -26, 106, 52, V[i], 7); k.restore();
+        continue;
+      }
+      const [x1, y1] = slot(after[i]), x = lerp(x0, x1, mv), y = lerp(y0, y1, mv);
+      // 移动期间用虚线框标出 First，即原始位置。
+      if (mv > 0.02 && mv < 0.98 && (x0 !== x1 || y0 !== y1)) { k.save(); k.setLineDash([4, 4]); k.strokeStyle = rgba(C.blue, 0.45); k.lineWidth = 1.2; rr(k, x0 + 0.5, y0 + 0.5, 105, 51, 7); k.stroke(); k.restore(); }
+      k.save(); k.shadowColor = 'rgba(30,30,33,.16)'; k.shadowBlur = 8; k.shadowOffsetY = 3; art(k, x, y, 106, 52, V[i], 7); k.restore();
+    }
+    cursor(k, cx, cy, press);
+  });
+};

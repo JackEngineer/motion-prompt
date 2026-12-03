@@ -1,0 +1,62 @@
+// Motion Prompt #247 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#247
+//
+// 封面流（Cover Flow） / 英文名：Cover Flow
+// 素材包：lp3 (落地页与网页效果（第 3 弹）) · 元素 07 · 类别：滚动与拖拽效果
+// 示例内容：方形封面在浅色背景上排成一列，除中央封面外，其余封面均转向侧面并相互重叠。每次切换时，下一张封面转到正面，标题随之更换。地面上带有倒影。
+// 动效规格：
+//   - 显示区域为 511 × 170：浅色背景（白色 → #F1F0EE）上排列 88 × 88 的封面。单次循环 4.7 秒（每个 9.4 秒的素材包周期循环两次）。
+//   - 正面封面索引 p：0.25–0.75 秒从 0→1，1.05–1.55 秒从 1→2，1.85–2.35 秒从 2→3，3.0–4.3 秒从 3→0（cubic ease-in-out）。
+//   - 第 i 张封面有 rel = i − p。水平偏移：|rel| < 1 时为 rel × 74 px，之后为 74 + (|rel| − 1) × 30 px。旋转角 = clamp(|rel|) × 62°（两侧镜像）；侧转封面叠加白色以淡化（最高 45%）。
+//   - 从远到近绘制，正面封面最后绘制。翻转倒影（不透明度 0.22）淡入地面渐变。仅当 p 接近整数时显示正面封面的标题。
+//   - 与 #058 轮播图（逐张横向滑动）不同，两侧封面会转向侧面，并像三维陈列架一样堆叠。
+// 适用场景：适合浏览专辑、书籍或包装等，人们会根据封面外观挑选的内容。
+// 标签：封面流、轮播、三维、图库、专辑、反射、封面流
+// 尺寸：539x208 px · 循环时长：9.4 秒
+// 依赖：共用辅助代码 lp3 -> ../../kit/lp3.js
+// 动态示例：../../../../index.html?lang=zh-Hans#247
+// 以上资源路径相对于本规格文件。
+//
+// cells[i](k, w, h, u)：k 为 CanvasRenderingContext2D（调用方已清空画布并用 save/restore 包裹），w、h 为尺寸，u 为秒数，范围 [0, cycle)。画面只取决于 u。
+// 以下为元素代码。CELLS、常量和辅助函数在 kit 中。
+
+// @element 07
+// 07 封面流：中央封面正对观众，两侧封面倾斜叠放；切换时下一张转到正面，地面显示倒影。
+CELLS[6] = (k, w, h, u) => {
+  u = snapU(u);
+  frame(k, 0);
+  const p = steps([[0.25, 0], [0.75, 1], [1.05, 1], [1.55, 2], [1.85, 2], [2.35, 3], [3.0, 3], [4.3, 0]], u);   // 正面封面编号，范围为 0～3。
+  const NAMES = ['Sunset Club', 'Lemon Tree', 'Mint Night', 'Pink Noise', 'Blue Hour', 'Deep Sea'];
+  view(k, () => {
+    const bg = k.createLinearGradient(0, 0, 0, VH); bg.addColorStop(0, '#FFFFFF'); bg.addColorStop(1, C.desk); k.fillStyle = bg; k.fillRect(0, 0, VW, VH);
+    const CX = 255, CY = 70, S = 88;
+    const items = [];
+    for (let i = Math.floor(p) - 5; i <= Math.ceil(p) + 5; i++) items.push(i);
+    items.sort((a, b) => Math.abs(b - p) - Math.abs(a - p));            // 从远到近绘制。
+    for (const i of items) {
+      const rel = i - p, ar = Math.abs(rel), sg = Math.sign(rel);
+      const x = CX + (ar < 1 ? rel * 74 : sg * (74 + (ar - 1) * 30));    // 首个侧面封面距离中心 74 像素，其后每张再增加 30 像素。
+      const a = clamp(ar) * 62 * Math.PI / 180 * sg;                     // 最大旋转角度为 62°。
+      if (Math.abs(x - CX) > 300) continue;
+      const sx = Math.cos(a), skw = Math.sin(a) * 0.28;
+      const draw = (flip) => {
+        k.save(); k.translate(x, CY + (flip ? S : 0)); k.transform(sx, -skw, 0, flip ? -1 : 1, 0, 0);
+        art(k, -S / 2, flip ? -S : -S / 2, S, S, mod(i, 6), 3);
+        if (!flip) { txt(k, String(mod(i, 6) + 1).padStart(2, '0'), -S / 2 + 8, -S / 2 + 16, `800 10px ${MONO}`, rgba(C.ink, 0.55)); }
+        k.restore();
+      };
+      k.globalAlpha = 0.22; draw(true); k.globalAlpha = 1;
+      draw(false);
+      k.fillStyle = `rgba(255,255,255,${0.45 * clamp(ar)})`;                // 侧向封面变暗。
+      k.save(); k.translate(x, CY); k.transform(sx, -skw, 0, 1, 0, 0); k.fillRect(-S / 2, -S / 2, S, S); k.restore();
+    }
+    // 用地面渐变淡化倒影。
+    const fl = k.createLinearGradient(0, CY + S / 2, 0, VH); fl.addColorStop(0, rgba(C.desk, 0.35)); fl.addColorStop(0.6, rgba(C.desk, 1)); k.fillStyle = fl; k.fillRect(0, CY + S / 2, VW, VH);
+    // 显示当前正面封面的曲名。
+    const near = Math.round(p), la = clamp(1 - Math.abs(p - near) * 3);
+    txt(k, NAMES[mod(near, 6)], CX, 140, `800 13px ${EN}`, rgba(C.ink, la), 'center');
+    txt(k, 'LP3 Records', CX, 156, `500 10px ${EN}`, rgba(C.sub, la), 'center');
+    // 切换位置指示点。
+    k.fillStyle = C.faint; rr(k, 150, 162, 210, 4, 2); k.fill();
+    k.fillStyle = C.blue; rr(k, 150 + 210 * p / 5, 160, 36, 8, 4); k.fill();
+  });
+};

@@ -1,0 +1,48 @@
+// Motion Prompt #251 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#251
+//
+// 图片拖尾 / 英文名：Image trail
+// 素材包：lp3 (落地页与网页效果（第 3 弹）) · 元素 11 · 类别：指针交互
+// 示例内容：光标在大标题上移动时，会沿路径接连留下项目照片；最早出现的照片先缩小消失。
+// 动效规格：
+//   - 显示区域为 511 × 170，背景标题为 PORTFOLIO（54 px）。单次循环 4.7 秒（每个 9.4 秒的素材包周期循环两次）。
+//   - 光标沿 8 字形移动：x = 255 + 185·sin(2πt/4.7)，y = 88 + 46·sin(4πt/4.7 + 0.6)。
+//   - 每 0.1175 秒（4.7 秒的 1/40），在光标位置放置一张照片：尺寸 58 × 72，带白边，倾斜角介于 −0.125 与 0.125 rad 之间。
+//   - 每张照片在其生命周期的前 12% 内弹出（backOut 0 → 1），在 55–100% 期间缩小消失（cubic ease-in）；存留 0.85 秒。较新的照片叠在上方。
+//   - #083 光标跟随是一个追随光标的圆点，#157 悬停图片预览会显示列表行对应的照片；图片拖尾则沿路径留下多张照片。
+// 适用场景：适合摄影师、设计师或工作室的作品集，以有趣的方式展示丰富的作品。
+// 标签：图片拖尾、光标、鼠标拖尾、作品集、悬停、图库
+// 尺寸：539x208 px · 循环时长：9.4 秒
+// 依赖：共用辅助代码 lp3 -> ../../kit/lp3.js
+// 动态示例：../../../../index.html?lang=zh-Hans#251
+// 以上资源路径相对于本规格文件。
+//
+// cells[i](k, w, h, u)：k 为 CanvasRenderingContext2D（调用方已清空画布并用 save/restore 包裹），w、h 为尺寸，u 为秒数，范围 [0, cycle)。画面只取决于 u。
+// 以下为元素代码。CELLS、常量和辅助函数在 kit 中。
+
+// @element 11
+// 11 图片轨迹：光标经过之处依次留下图片，旧图片逐渐缩小消失。
+CELLS[10] = (k, w, h, u) => {
+  u = snapU(u);
+  frame(k, 1);
+  const pos = t => [255 + 185 * Math.sin(W1 * t), 88 + 46 * Math.sin(2 * W1 * t + 0.6)];   // 光标的八字轨迹。
+  const DT = CYC / 40, LIFE = 0.85;                                     // 每 0.1175 秒生成一张，0.85 秒后消失。
+  view(k, () => {
+    k.fillStyle = C.blueBg; k.fillRect(0, 0, VW, VH);
+    txt(k, 'PORTFOLIO', VW / 2, 98, `900 54px ${EN}`, rgba(C.ink, 0.92), 'center', 'alphabetic', '4px');
+    txt(k, 'Photo / Art / Motion — 2026', VW / 2, 124, `600 11px ${EN}`, C.sub, 'center');
+    const n0 = Math.floor(u / DT);
+    for (let j = Math.ceil(LIFE / DT); j >= 0; j--) {
+      const n = n0 - j, t0 = n * DT, age = u - t0;
+      if (age < 0 || age > LIFE) continue;
+      const [x, y] = pos(t0), q = age / LIFE;
+      const s = (q < 0.12 ? eBack(q / 0.12) : 1) * (1 - eIn(clamp((q - 0.55) / 0.45)));
+      const m = mod(n, 40), rot = (mod(m * 37, 11) - 5) * 0.025;     // 每个周期 40 张，编号按 40 循环，保持接缝连续。
+      k.save(); k.translate(x, y); k.rotate(rot); k.scale(s, s);
+      k.shadowColor = 'rgba(30,30,33,.25)'; k.shadowBlur = 8; k.shadowOffsetY = 3;
+      k.fillStyle = '#fff'; k.fillRect(-29, -36, 58, 72); k.shadowColor = 'transparent';
+      art(k, -25, -32, 50, 64, mod(m, 6), 2);
+      k.restore();
+    }
+    const [cx, cy] = pos(u); cursor(k, cx, cy);
+  });
+};

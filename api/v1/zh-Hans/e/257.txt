@@ -1,0 +1,57 @@
+// Motion Prompt #257 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#257
+//
+// 液态玻璃 / 英文名：Liquid glass
+// 素材包：lp3 (落地页与网页效果（第 3 弹）) · 元素 17 · 类别：背景与质感
+// 示例内容：圆角液态玻璃条在彩色标题上左右滑动。透过玻璃条，下方的颜色和文字看起来被放大，越靠边缘弯曲越明显；上边缘有一道白色高光。
+// 动效规格：
+//   - 显示区域 511 × 170。背景为蓝色 → 中蓝渐变 #2F6BEB → #9DB8F6，叠加 3 个模糊圆形，分别为浅蓝、白色和极浅蓝，模糊半径 22 px，以及标题 LIGHT / IN MOTION。单次循环 4.7 秒，每个 9.4 秒的包循环内播放 2 次。
+//   - 玻璃条 176 × 58，圆角半径 29，中心 x = 255 + 140·sin(2πt/4.7)，y = 64 + 16·sin(4πt/4.7)。
+//   - 弯曲效果以玻璃条中心为基准，将背景放大后重绘。最外层放大 1.7 倍，从边缘向内 7 px 起放大 1.38 倍，向内 13 px 起放大 1.22 倍，越靠边缘膨胀越明显，用来模拟折射。
+//   - 表面叠加 10% 白色薄膜；上下边缘绘制白线，渐变不透明度分别为 0.95 和 0.6；内侧加一条中蓝细线，外侧加阴影，模糊 18、向下偏移 6。内部放置 3 个图标。
+//   - 玻璃拟态使用磨砂模糊，液态玻璃则像透镜一样弯曲背景，不做模糊。它也是 Apple 在 2025 年发布的设计语言名称。
+// 适用场景：适合叠放在照片或色彩上的导航、标签页和按钮，呈现轻盈、现代的感觉。
+// 标签：液态玻璃、玻璃、折射、镜头、导航栏、苹果
+// 尺寸：539x208 px · 循环时长：9.4 秒
+// 依赖：共用辅助代码 lp3 -> ../../kit/lp3.js
+// 动态示例：../../../../index.html?lang=zh-Hans#257
+// 以上资源路径相对于本规格文件。
+//
+// cells[i](k, w, h, u)：k 为 CanvasRenderingContext2D（调用方已清空画布并用 save/restore 包裹），w、h 为尺寸，u 为秒数，范围 [0, cycle)。画面只取决于 u。
+// 以下为元素代码。CELLS、常量和辅助函数在 kit 中。
+
+// @element 17
+// 17 液态玻璃：圆角玻璃条在彩色标题上移动，放大并扭曲下方图文。
+CELLS[16] = (k, w, h, u) => {
+  u = snapU(u);
+  frame(k, 2);
+  view(k, () => {
+    // 先把背景与标题一起绘制到离屏画布，供透镜扭曲采样。
+    const [bgc, g, sc] = layer(k, 'lg-bg', VW, VH);
+    const base = g.createLinearGradient(0, 0, VW, VH); base.addColorStop(0, C.blue); base.addColorStop(1, C.blueM); g.fillStyle = base; g.fillRect(0, 0, VW, VH);
+    g.filter = `blur(${22 * sc}px)`;
+    [[C.blueL, 110 + 40 * Math.sin(W1 * u), 40 + 14 * Math.cos(W1 * u), 62], ['#FFFFFF', 400 + 30 * Math.cos(W1 * u), 140, 70], [C.blueXL, 280, 10 + 12 * Math.sin(2 * W1 * u), 54]]
+      .forEach(([col, x, y, r]) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); });
+    g.filter = 'none';
+    txt(g, 'LIGHT', 30, 74, `900 46px ${EN}`, '#fff', 'left', 'alphabetic', '2px');
+    txt(g, 'IN MOTION', 30, 112, `900 34px ${EN}`, 'rgba(255,255,255,.92)', 'left', 'alphabetic', '2px');
+    g.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 2; i++) { rr(g, 32, 128 + i * 11, i ? 120 : 190, 5, 2.5); g.fill(); }
+    g.fillStyle = '#fff'; rr(g, 380, 22, 100, 26, 13); g.fill(); txt(g, 'JOIN NOW', 430, 35.5, `800 11px ${EN}`, C.blue, 'center', 'middle', '1px');
+    g.restore();
+    k.drawImage(bgc, 0, 0, VW, VH);
+    // 透镜左右往返，并略微上下移动。
+    const LW = 176, LH = 58, lx = 255 + 140 * Math.sin(W1 * u) - LW / 2, ly = 64 + 16 * Math.sin(2 * W1 * u) - LH / 2;
+    const ccx = lx + LW / 2, ccy = ly + LH / 2;
+    const lens = (inset, z) => { k.save(); rr(k, lx + inset, ly + inset, LW - inset * 2, LH - inset * 2, LH / 2 - inset); k.clip();
+      k.translate(ccx, ccy); k.scale(z, z); k.translate(-ccx, -ccy); k.drawImage(bgc, 0, 0, VW, VH); k.restore(); };
+    k.save(); k.shadowColor = 'rgba(30,30,33,.35)'; k.shadowBlur = 18; k.shadowOffsetY = 6; k.fillStyle = 'rgba(255,255,255,.01)'; rr(k, lx, ly, LW, LH, LH / 2); k.fill(); k.restore();
+    // 边缘折射更强，外圈放大倍率高于内圈。
+    lens(0, 1.7); lens(7, 1.38); lens(13, 1.22);
+    // 叠加薄白膜、上缘高光和下缘色散。
+    k.fillStyle = 'rgba(255,255,255,.10)'; rr(k, lx, ly, LW, LH, LH / 2); k.fill();
+    const hl = k.createLinearGradient(0, ly, 0, ly + LH); hl.addColorStop(0, 'rgba(255,255,255,.95)'); hl.addColorStop(0.35, 'rgba(255,255,255,0)'); hl.addColorStop(0.8, 'rgba(255,255,255,0)'); hl.addColorStop(1, 'rgba(255,255,255,.6)');
+    k.strokeStyle = hl; k.lineWidth = 2; rr(k, lx + 1, ly + 1, LW - 2, LH - 2, LH / 2 - 1); k.stroke();
+    k.strokeStyle = rgba(C.blueM, 0.5); k.lineWidth = 1; rr(k, lx + 3, ly + 3.5, LW - 6, LH - 6, LH / 2 - 3); k.stroke();
+    // 玻璃条内的三个导航图标。
+    for (let i = 0; i < 3; i++) { k.fillStyle = i === 1 ? '#fff' : 'rgba(255,255,255,.7)'; k.beginPath(); k.arc(ccx + (i - 1) * 46, ccy, i === 1 ? 8 : 6, 0, 7); k.fill(); }
+  });
+};

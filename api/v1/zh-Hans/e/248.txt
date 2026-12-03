@@ -1,0 +1,53 @@
+// Motion Prompt #248 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#248
+//
+// 无限画布 / 英文名：Infinite canvas
+// 素材包：lp3 (落地页与网页效果（第 3 弹）) · 元素 08 · 类别：滚动与拖拽效果
+// 示例内容：项目卡片排列在网格上，按住拖动可让整面内容墙向左上方或左侧移动。无论移动多远都没有边缘，相同排列会不断循环出现。
+// 动效规格：
+//   - 显示区域为 511 × 170。卡片网格：横向间隔 96，纵向间隔 84，隔行错开 48 px；卡片有三种尺寸（74 × 58、64 × 52、70 × 46）。单次循环 4.7 秒（每个 9.4 秒的素材包周期循环两次）。
+//   - 两次拖动：0.3–1.9 秒向左 288 px、向上 168 px，随后在 2.5–4.2 秒向左 288 px（途中纵向鼓出 14 px）；使用 cubic ease-in-out。
+//   - 卡片图案和尺寸每 6 × 2 个网格单元重复一次。单次循环的位移恰好为其整数倍（576 × 168），因此衔接无缝。
+//   - 按住拖动时，圆形拖动手柄显示一圈圆环；松开后移回下一次拖动的起点。后方的 24 px 网格同步移动。
+//   - #091 无限滚动会向下加载更多内容；无限画布则允许在二维平面上向任意方向移动。
+// 适用场景：适合包含大量作品的作品集或展览，让浏览过程带有探索感。
+// 标签：无限画布、拖动、水平摇镜、网格、作品集、自由浏览
+// 尺寸：539x208 px · 循环时长：9.4 秒
+// 依赖：共用辅助代码 lp3 -> ../../kit/lp3.js
+// 动态示例：../../../../index.html?lang=zh-Hans#248
+// 以上资源路径相对于本规格文件。
+//
+// cells[i](k, w, h, u)：k 为 CanvasRenderingContext2D（调用方已清空画布并用 save/restore 包裹），w、h 为尺寸，u 为秒数，范围 [0, cycle)。画面只取决于 u。
+// 以下为元素代码。CELLS、常量和辅助函数在 kit 中。
+
+// @element 08
+// 08 无限画布：拖动连续铺满作品的画布，可向任意方向浏览而不触及边缘。
+CELLS[7] = (k, w, h, u) => {
+  u = snapU(u);
+  frame(k, 0);
+  // 每个周期拖动两次，先向左上，再向左；横向前进六张、纵向前进两行。瓷砖按 6×2 重复，因此无接缝。
+  const TX = 96, TY = 84;
+  const d1 = eIO(P(u, 0.3, 1.9)), d2 = eIO(P(u, 2.5, 4.2));
+  const ox = -(TX * 3) * d1 - (TX * 3) * d2, oy = -(TY * 2) * d1 + 0 * d2 + 14 * Math.sin(Math.PI * d2);
+  view(k, () => {
+    k.fillStyle = C.soft; k.fillRect(0, 0, VW, VH);
+    // 浅色方格背景。
+    k.strokeStyle = rgba(C.blue, 0.08); k.lineWidth = 1;
+    for (let x = mod(ox, 24); x < VW; x += 24) { k.beginPath(); k.moveTo(x, 0); k.lineTo(x, VH); k.stroke(); }
+    for (let y = mod(oy, 24); y < VH; y += 24) { k.beginPath(); k.moveTo(0, y); k.lineTo(VW, y); k.stroke(); }
+    const i0 = Math.floor(-ox / TX) - 1, j0 = Math.floor(-oy / TY) - 1;
+    for (let j = j0; j < j0 + 4; j++) for (let i = i0; i < i0 + 7; i++) {
+      const x = ox + i * TX + (mod(j, 2) ? 48 : 0) + 10, y = oy + j * TY + 12;
+      const v = mod(i * 5 + j * 3, 6), sz = mod(i + j * 3, 3);
+      const tw = [74, 64, 70][sz], th = [58, 52, 46][sz];
+      k.save(); k.shadowColor = 'rgba(30,30,33,.14)'; k.shadowBlur = 8; k.shadowOffsetY = 3; art(k, x, y, tw, th, v, 6); k.restore();
+    }
+    // 拖动时显示按压圆环；间歇时松开并返回原位。
+    const on = (u > 0.3 && u < 1.9) || (u > 2.5 && u < 4.2);
+    const gx = on ? (u < 2 ? 380 - 120 * d1 : 400 - 150 * d2) : (u >= 1.9 && u < 2.5 ? lerp(260, 400, eIO(P(u, 1.9, 2.5))) : u >= 4.2 ? lerp(250, 380, eIO(P(u, 4.2, 4.7))) : 380);
+    const gy = on ? (u < 2 ? 120 - 60 * d1 : 90 + 14 * Math.sin(Math.PI * d2)) : (u >= 1.9 && u < 2.5 ? lerp(60, 90, eIO(P(u, 1.9, 2.5))) : u >= 4.2 ? lerp(90, 120, eIO(P(u, 4.2, 4.7))) : 120);
+    grabber(k, gx, gy, on);
+    // 右上角提示。
+    k.fillStyle = 'rgba(30,30,33,.82)'; rr(k, 392, 10, 106, 20, 10); k.fill();
+    txt(k, 'DRAG TO EXPLORE', 445, 20.5, `700 8.5px ${EN}`, '#fff', 'center', 'middle', '1px');
+  });
+};

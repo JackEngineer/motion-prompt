@@ -1,0 +1,61 @@
+// Motion Prompt #262 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#262
+//
+// 等高线纹理 / 英文名：Topographic contour lines
+// 素材包：lp3 (落地页与网页效果（第 3 弹）) · 元素 22 · 类别：背景与质感
+// 示例内容：浅色页面上铺满层层环绕的蓝色等高线纹理，用深浅表现地形。山丘缓缓移动，线条的形状随之不断变化，上方叠着标题卡片。
+// 动效规格：
+//   - 显示区域 511 × 170，底色从白色 → #F1F5FF。单次循环 4.7 秒，每个 9.4 秒的包循环内播放 2 次。
+//   - 高度 = 4 座山丘的高斯函数之和 + 0.12·sin(0.02x + a)·cos(0.03y − a)。山丘中心分别为 (150,70)、(340,110)、(470,30)、(60,150)，半径分别为 70、80、60、55，高度分别为 1、0.9、0.7、0.6。各中心沿横向 22、纵向 14 的环形轨迹移动，a = 2πt/4.7，各山丘相位不同。
+//   - 在 7 px 网格上采样高度，用 marching squares 绘制等高线。从高度 −0.08 开始，每隔 0.1 绘制一条，共 11 条，线宽 1.3。
+//   - 线条颜色从低到高依次为 #C9D8FB → #9DB8F6 → #2F6BEB，不透明度 0.55～1。标题放在白色卡片上。
+//   - 只保留线条、不加地图符号，即可作为背景图案使用。
+// 适用场景：适合户外、旅行、地图或房地产网站背景，传达土地与地形的意象。
+// 标签：地形等高纹理、等高线、地形、图案、背景、地图
+// 尺寸：539x208 px · 循环时长：9.4 秒
+// 依赖：共用辅助代码 lp3 -> ../../kit/lp3.js
+// 动态示例：../../../../index.html?lang=zh-Hans#262
+// 以上资源路径相对于本规格文件。
+//
+// cells[i](k, w, h, u)：k 为 CanvasRenderingContext2D（调用方已清空画布并用 save/restore 包裹），w、h 为尺寸，u 为秒数，范围 [0, cycle)。画面只取决于 u。
+// 以下为元素代码。CELLS、常量和辅助函数在 kit 中。
+
+// @element 22
+// 22 地形等高线：用等高线表现山体高度，地形整体缓慢起伏变形。
+CELLS[21] = (k, w, h, u) => {
+  u = snapU(u);
+  frame(k, 2);
+  const ph = W1 * u;
+  // 高度场由四座移动的山峰与缓慢波动叠加而成。
+  const HILL = [[150, 70, 70, 1.0, 0], [340, 110, 80, 0.9, 1.6], [470, 30, 60, 0.7, 3.2], [60, 150, 55, 0.6, 4.4]];
+  const H = (x, y) => {
+    let v = 0.12 * Math.sin(x * 0.02 + ph) * Math.cos(y * 0.03 - ph);
+    for (const [hx, hy, r, a, o] of HILL) { const cx = hx + 22 * Math.cos(ph + o), cy = hy + 14 * Math.sin(ph + o); v += a * Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / (r * r)); }
+    return v;
+  };
+  view(k, () => {
+    const bg = k.createLinearGradient(0, 0, VW, VH); bg.addColorStop(0, '#FFFFFF'); bg.addColorStop(1, C.blueBg); k.fillStyle = bg; k.fillRect(0, 0, VW, VH);
+    const G = 7, NX = Math.ceil(VW / G) + 1, NY = Math.ceil(VH / G) + 1, Z = [];
+    for (let j = 0; j < NY; j++) { Z.push([]); for (let i = 0; i < NX; i++) Z[j].push(H(i * G, j * G)); }
+    const LV = 11, COLS = [C.blueL, C.blueM, C.blue];
+    k.lineWidth = 1.3; k.lineCap = 'round';
+    for (let l = 0; l < LV; l++) {
+      const iso = -0.08 + l * 0.1, cf = l / (LV - 1) * (COLS.length - 1), ci = Math.floor(cf);
+      k.strokeStyle = mix(COLS[ci], COLS[Math.min(ci + 1, COLS.length - 1)], cf - ci); k.globalAlpha = 0.55 + 0.45 * (l / LV);
+      k.beginPath();
+      for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) {
+        const a = Z[j][i], b = Z[j][i + 1], c = Z[j + 1][i + 1], d = Z[j + 1][i];
+        const pts = [];
+        const ed = (p, q, x1, y1, x2, y2) => { if ((p < iso) !== (q < iso)) { const t = (iso - p) / (q - p); pts.push([x1 + (x2 - x1) * t, y1 + (y2 - y1) * t]); } };
+        const x = i * G, y = j * G;
+        ed(a, b, x, y, x + G, y); ed(b, c, x + G, y, x + G, y + G); ed(c, d, x + G, y + G, x, y + G); ed(d, a, x, y + G, x, y);
+        for (let p = 0; p + 1 < pts.length; p += 2) { k.moveTo(pts[p][0], pts[p][1]); k.lineTo(pts[p + 1][0], pts[p + 1][1]); }
+      }
+      k.stroke();
+    }
+    k.globalAlpha = 1;
+    k.save(); k.shadowColor = 'rgba(30,30,33,.12)'; k.shadowBlur = 10; k.shadowOffsetY = 3; k.fillStyle = '#FFFFFF'; rr(k, 24, 44, 196, 84, 12); k.fill(); k.restore();
+    txt(k, 'GEO LAB OPEN DAY', 40, 68, `800 10px ${EN}`, C.blue, 'left', 'alphabetic', '2px');
+    txt(k, '画出地图之外的线', 40, 98, `900 21px ${JP}`, C.ink);
+    txt(k, '12.6 周六 · 研究所开放日', 40, 116, `600 10px ${JP}`, C.sub);
+  });
+};

@@ -1,0 +1,55 @@
+// Motion Prompt #260 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#260
+//
+// 焦散 / 英文名：Caustics
+// 素材包：lp3 (落地页与网页效果（第 3 弹）) · 元素 20 · 类别：背景与质感
+// 示例内容：蓝色到浅蓝色的水底，波浪汇聚的白色光网持续闪动。上方叠着标题、上下浮动的泳圈及其投影，呈现焦散效果。
+// 动效规格：
+//   - 显示区域 511 × 170，水色从顶部 #2F6BEB → 底部 #9DB8F6。单次循环 4.7 秒，每个 9.4 秒的包循环内播放 2 次。
+//   - 光网由 3 道不同方向 0.35、2.45、4.15 rad 和尺度 0.050、0.043、0.057 的波相加而成。每道波为 sin(f·u + m·a + 1.6·sin(0.6f·v + n·a))，和越接近 0 越亮，亮度 = (1 − |和| / 1.6)^6。u、v 分别为沿波方向和垂直于波方向的坐标。
+//   - a = 2πt/4.7。m、n 为整数，配对为 1 和 −1、−1 和 2、2 和 1，因此图案在 4.7 秒后恢复原状。在 128 × 43 网格上计算后拉伸。
+//   - 亮度 v 使水色向白色靠近。泳圈半径 38，分成蓝白相间的 8 段，x 方向摆动 ±10、y 方向摆动 ±5，倾斜 0.15 rad，并在水底投下阴影。
+//   - 通常用 WebGL 着色器逐像素计算。将波叠加成明亮线网，是在模拟真实泳池底部光线汇聚的位置。
+// 适用场景：适合泳池、海滩、度假村或饮品网站背景，传达清凉水感。
+// 标签：焦散、水、着色器、WebGL、水池、光照、背景
+// 尺寸：539x208 px · 循环时长：9.4 秒
+// 依赖：共用辅助代码 lp3 -> ../../kit/lp3.js
+// 动态示例：../../../../index.html?lang=zh-Hans#260
+// 以上资源路径相对于本规格文件。
+//
+// cells[i](k, w, h, u)：k 为 CanvasRenderingContext2D（调用方已清空画布并用 save/restore 包裹），w、h 为尺寸，u 为秒数，范围 [0, cycle)。画面只取决于 u。
+// 以下为元素代码。CELLS、常量和辅助函数在 kit 中。
+
+// @element 20
+// 20 焦散：水底的光网随波纹流动，上方叠加泳池标题和泳圈。
+CELLS[19] = (k, w, h, u) => {
+  u = snapU(u);
+  frame(k, 2);
+  const ph = W1 * u;
+  const A = hex(C.blue), B = hex(C.blueM), L = hex('#FFFFFF');
+  view(k, () => {
+    // 叠加方向和频率不同的三组波，公式为 w = sin(f·主轴坐标 + m·a + 1.6·sin(0.6f·垂轴坐标 + n·a))。
+    // 波形之和越接近零越亮，亮度为 (1 − |和| / 1.6)^6。a = 2πt/4.7，m 和 n 为整数，保证 4.7 秒循环。
+    const WV = [[0.35, 0.050, 1, -1], [2.45, 0.043, -1, 2], [4.15, 0.057, 2, 1]].map(([th, f, m, n]) => [Math.cos(th), Math.sin(th), f, m, n]);
+    const NX = 128, NY = 43;
+    field(k, 'caustic', 0, 0, VW, VH, NX, NY, (i, j) => {
+      const px = (i + 0.5) * VW / NX, py = (j + 0.5) * VH / NY;
+      let sum = 0;
+      for (const [c, s2, f, m, n] of WV) { const u1 = px * c + py * s2, u2 = -px * s2 + py * c; sum += Math.sin(f * u1 + m * ph + 1.6 * Math.sin(0.6 * f * u2 + n * ph)); }
+      const v = Math.pow(clamp(1 - Math.abs(sum) / 1.6), 6);
+      const d = j / NY;
+      const r = lerp(A[0], B[0], d), g = lerp(A[1], B[1], d), bb = lerp(A[2], B[2], d);
+      return `rgb(${lerp(r, L[0], v) | 0},${lerp(g, L[1], v) | 0},${lerp(bb, L[2], v) | 0})`;
+    });
+    // 泳圈及其投在水底的阴影。
+    const fx = 400 + 10 * Math.sin(W1 * u), fy = 70 + 5 * Math.sin(2 * W1 * u);
+    k.fillStyle = 'rgba(30,30,33,.18)'; k.beginPath(); k.ellipse(fx + 18, fy + 44, 44, 16, 0, 0, 7); k.fill();
+    k.save(); k.translate(fx, fy); k.rotate(0.15 * Math.sin(W1 * u));
+    for (let i = 0; i < 8; i++) { k.fillStyle = i % 2 ? '#fff' : C.blue; k.beginPath(); k.arc(0, 0, 38, i * Math.PI / 4, (i + 1) * Math.PI / 4); k.arc(0, 0, 18, (i + 1) * Math.PI / 4, i * Math.PI / 4, true); k.fill(); }
+    k.fillStyle = 'rgba(255,255,255,.35)'; k.beginPath(); k.ellipse(-14, -22, 12, 5, -0.6, 0, 7); k.fill();
+    k.restore();
+    k.save(); k.shadowColor = 'rgba(30,30,33,.3)'; k.shadowBlur = 8;
+    txt(k, 'POOL DAYS', 30, 58, `800 11px ${EN}`, 'rgba(255,255,255,.9)', 'left', 'alphabetic', '3px');
+    txt(k, '夏日，潜入水底。', 28, 96, `900 28px ${JP}`, '#fff'); k.restore();
+    k.fillStyle = '#fff'; rr(k, 30, 116, 96, 26, 13); k.fill(); txt(k, '立即预约', 78, 129.5, `800 11px ${JP}`, C.blue, 'center', 'middle');
+  });
+};

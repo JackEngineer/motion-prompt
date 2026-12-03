@@ -1,0 +1,66 @@
+// Motion Prompt #249 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#249
+//
+// Dock 放大效果 / 英文名：Dock magnification
+// 素材包：lp3 (落地页与网页效果（第 3 弹）) · 元素 09 · 类别：指针交互
+// 示例内容：光标扫过底部的七个图标时，最近的图标会放大并向上升起，底座也随之伸展。最大的图标会显示名称。
+// 动效规格：
+//   - 显示区域为 511 × 170：七个 34 × 34 的图标（圆角半径 24%），间距 8 px，置于半透明白色底座上。单次循环 4.7 秒（每个 9.4 秒的素材包周期循环两次）。
+//   - 光标：0–0.5 秒从右侧进入，0.5–2.2 秒 x = 470 → 110，2.6–4.2 秒 110 → 470，4.2–4.7 秒移出（cubic ease-in-out）。
+//   - 缩放比例 = 1 + 0.85·exp(−(d/46)²) × in，其中 d 是图标静止时的中心到光标的水平距离，in 在 0.35–0.65 秒从 0→1，在 4.15–4.45 秒从 1→0。
+//   - 根据图标的新尺寸重新布局，因此相邻图标散开、底座变宽；图标底部保持对齐，并向上放大。
+//   - 图标放大超过 1.55 倍时，其上方显示带名称的深色标签。
+// 适用场景：适合应用或页面分区的链接栏，让光标扫过时更有趣。
+// 标签：程序坞、放大、macOS、悬停、菜单、图标
+// 尺寸：539x208 px · 循环时长：9.4 秒
+// 依赖：共用辅助代码 lp3 -> ../../kit/lp3.js
+// 动态示例：../../../../index.html?lang=zh-Hans#249
+// 以上资源路径相对于本规格文件。
+//
+// cells[i](k, w, h, u)：k 为 CanvasRenderingContext2D（调用方已清空画布并用 save/restore 包裹），w、h 为尺寸，u 为秒数，范围 [0, cycle)。画面只取决于 u。
+// 以下为元素代码。CELLS、常量和辅助函数在 kit 中。
+
+// @element 09
+// 09 程序坞菜单：光标经过底部图标时，邻近图标放大抬起，并推开周围图标。
+CELLS[8] = (k, w, h, u) => {
+  u = snapU(u);
+  frame(k, 1);
+  const [cx, cy] = path([[0, 560, 150], [0.5, 470, 136], [2.2, 110, 136], [2.6, 110, 136], [4.2, 470, 136], [4.7, 560, 150]], u);
+  view(k, () => {
+    const bg = k.createLinearGradient(0, 0, VW, VH); bg.addColorStop(0, C.blueBg); bg.addColorStop(0.55, C.blueXL); bg.addColorStop(1, C.blueL); k.fillStyle = bg; k.fillRect(0, 0, VW, VH);
+    k.fillStyle = 'rgba(255,255,255,.55)'; k.beginPath(); k.arc(90, 30, 60, 0, 7); k.fill();
+    txt(k, '10:24', 482, 46, `200 30px ${EN}`, C.ink, 'right');
+    txt(k, 'Tuesday, Nov 24', 481, 62, `600 10px ${EN}`, C.sub, 'right');
+    // 图标倍率为 1 + 0.85·exp(−(d/46)²)，d 为与光标的水平距离。光标离开后缓慢恢复为 1。
+    const N = 7, BASE = 34, GAP = 8, ICONS = [C.blue, C.blueM, C.blue, C.blueM, C.blue, C.blueM, C.blue];
+    const lab = ['主页', '照片', '备忘', '音乐', '地图', '设置', '废纸篓'];
+    let in1 = clamp(P(u, 0.35, 0.65)) * (1 - clamp(P(u, 4.15, 4.45)));
+    const base0 = (VW - (N * BASE + (N - 1) * GAP)) / 2;
+    const sc = [];
+    for (let i = 0; i < N; i++) { const bx = base0 + i * (BASE + GAP) + BASE / 2, d = (cx - bx); sc.push(1 + 0.85 * Math.exp(-(d / 46) * (d / 46)) * in1); }
+    const total = sc.reduce((a, s) => a + s * BASE, 0) + (N - 1) * GAP;
+    // 底座根据图标总宽度伸缩。
+    const DY = 152;
+    k.fillStyle = 'rgba(255,255,255,.55)'; k.strokeStyle = 'rgba(255,255,255,.9)'; k.lineWidth = 1;
+    rr(k, (VW - total) / 2 - 10, DY - BASE - 12, total + 20, BASE + 20, 14); k.fill(); k.stroke();
+    let x = (VW - total) / 2, hov = -1, best = 0;
+    for (let i = 0; i < N; i++) {
+      const s = sc[i] * BASE; if (sc[i] > best) { best = sc[i]; hov = i; }
+      const ix = x, iy = DY - 4 - s;
+      k.save(); k.shadowColor = 'rgba(30,30,33,.2)'; k.shadowBlur = 6; k.shadowOffsetY = 2;
+      k.fillStyle = ICONS[i]; rr(k, ix, iy, s, s, s * 0.24); k.fill(); k.restore();
+      // 图标内部符号。
+      k.fillStyle = 'rgba(255,255,255,.9)'; const m = s / 2;
+      if (i % 3 === 0) { k.beginPath(); k.arc(ix + m, iy + m, s * 0.2, 0, 7); k.fill(); }
+      else if (i % 3 === 1) { k.beginPath(); k.moveTo(ix + s * 0.28, iy + s * 0.7); k.lineTo(ix + m, iy + s * 0.3); k.lineTo(ix + s * 0.72, iy + s * 0.7); k.fill(); }
+      else { rr(k, ix + s * 0.3, iy + s * 0.3, s * 0.4, s * 0.4, s * 0.06); k.fill(); }
+      x += s + GAP;
+    }
+    // 显示放大最多的图标名称。
+    if (best > 1.55) {
+      let lx = (VW - total) / 2; for (let i = 0; i < hov; i++) lx += sc[i] * BASE + GAP; lx += sc[hov] * BASE / 2;
+      const a = clamp((best - 1.55) / 0.2), ty = DY - 10 - sc[hov] * BASE - 14;
+      k.globalAlpha = a; k.fillStyle = 'rgba(30,30,33,.85)'; rr(k, lx - 26, ty - 10, 52, 19, 9.5); k.fill(); txt(k, lab[hov], lx, ty + 0.5, `700 10px ${JP}`, '#fff', 'center', 'middle'); k.globalAlpha = 1;
+    }
+    cursor(k, cx, cy);
+  });
+};
