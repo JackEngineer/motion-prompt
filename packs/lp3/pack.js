@@ -4,6 +4,7 @@ MotionPrompt.pack('lp3', function () {
   // 网页效果第三辑，共 24 张卡片。每张 539×208 像素，单次动作为 4.7 秒，整包循环为 9.4 秒。每帧只由时间 u 决定。
   // 在卡片内绘制浏览器窗口，用简化页面展示效果，同时绘制滚动条或光标等触发线索。
   // 沿用 camera 和 camera2 的配色：浅灰桌面、白色窗口、蓝色 #2F6BEB 及四级浅蓝，文字使用黑色与灰色。
+  const DEFAULT_CANVAS_LANG = 'zh-Hans';
   const CW = 539, CH = 208;
   const CYC = 4.7;                                   // 单次动作持续 4.7 秒。
   const LOOP = CYC * 2;                              // 整包循环为 9.4 秒，每张卡片重复两次 4.7 秒的动作。
@@ -122,11 +123,14 @@ MotionPrompt.pack('lp3', function () {
 
   // @element 01
   // 01 滚动叙事：左侧文字向上滚动，右侧固定的天空从清晨切换到正午和夜晚。
-  CELLS[0] = (k, w, h, u) => {
+  CELLS[0] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
+    const en = lang === 'en';
     u = snapU(u);
     frame(k, 0);
     const s = steps([[0.25, 0], [1.05, 1], [1.85, 1], [2.65, 2], [3.6, 2], [4.4, 0]], u);   // 正在阅读的段落，范围为 0～2。
-    const STEP = [['07:00', '晨', '日出时分'], ['12:00', '午', '晴空万里'], ['21:00', '夜', '繁星初现']];
+    const STEP = en
+      ? [['07:00', 'Morning', 'Sunrise'], ['12:00', 'Noon', 'Clear skies'], ['21:00', 'Night', 'First stars']]
+      : [['07:00', '晨', '日出时分'], ['12:00', '午', '晴空万里'], ['21:00', '夜', '繁星初现']];
     view(k, () => {
       // 左侧文字列，每段滚动 120 像素。
       k.save(); k.translate(0, -s * 120);
@@ -168,7 +172,8 @@ MotionPrompt.pack('lp3', function () {
 
   // @element 02
   // 02 序列帧动画：按滚动量逐帧切换商品图，让易拉罐呈现旋转效果。
-  CELLS[1] = (k, w, h, u) => {
+  CELLS[1] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
+    const en = lang === 'en';
     u = snapU(u);
     frame(k, 0);
     const s = steps([[0.3, 0], [2.3, 1], [2.9, 1], [4.4, 0]], u);       // 归一化滚动量，范围为 0～1。
@@ -176,13 +181,14 @@ MotionPrompt.pack('lp3', function () {
     const ang = f / N * TAU;
     view(k, () => {
       k.fillStyle = C.soft; k.fillRect(0, 0, VW, VH);
-      txt(k, 'NEW FLAVOR', 32, 50, `800 11px ${EN}`, C.blue, 'left', 'alphabetic', '2px');
-      txt(k, '柠檬汽水', 32, 80, `800 22px ${JP}`, C.ink);
+      txt(k, en ? 'NEW FLAVOR' : '全新口味', 32, 50, `800 11px ${EN}`, C.blue, 'left', 'alphabetic', '2px');
+      txt(k, en ? 'Lemon soda' : '柠檬汽水', 32, 80, `800 22px ${JP}`, C.ink);
       bars(k, 32, 96, 150, 3);
       // 进度与帧编号。
       k.fillStyle = C.faint; rr(k, 32, 136, 150, 5, 2.5); k.fill();
       k.fillStyle = C.blue; rr(k, 32, 136, 150 * (f + 1) / N, 5, 2.5); k.fill();
-      txt(k, `frame ${String(f + 1).padStart(3, '0')} / ${N}`, 32, 158, `600 10px ${MONO}`, C.sub);
+      const counter = `${String(f + 1).padStart(3, '0')} / ${N}`;
+      txt(k, en ? `frame ${counter}` : `第 ${counter} 帧`, 32, 158, `600 10px ${MONO}`, C.sub);
       // 商品展示台。
       const X = 330, Y = 86;
       const st = k.createRadialGradient(X, Y + 10, 10, X, Y + 10, 130); st.addColorStop(0, C.blueBg); st.addColorStop(1, rgba(C.blueBg, 0)); k.fillStyle = st; k.fillRect(200, 0, 311, VH);
@@ -201,9 +207,9 @@ MotionPrompt.pack('lp3', function () {
       }
       k.fillStyle = C.blue; k.fillRect(X - R, Y - 18, R * 2, 36);
       const lc = Math.cos(ang);
-      if (lc > 0.05) { const lx = X + R * Math.sin(ang); k.save(); k.translate(lx, Y); k.scale(lc, 1); txt(k, 'LEMON', 0, 1, `900 15px ${EN}`, '#fff', 'center', 'middle', '1px'); k.restore(); }
+      if (lc > 0.05) { const lx = X + R * Math.sin(ang); k.save(); k.translate(lx, Y); k.scale(lc, 1); txt(k, en ? 'LEMON' : '柠檬', 0, 1, `900 15px ${EN}`, '#fff', 'center', 'middle', '1px'); k.restore(); }
       const bc = Math.cos(ang + Math.PI);
-      if (bc > 0.05) { const bx = X + R * Math.sin(ang + Math.PI); k.save(); k.translate(bx, Y); k.scale(bc, 1); txt(k, 'SODA', 0, 1, `900 15px ${EN}`, C.blueL, 'center', 'middle', '1px'); k.restore(); }
+      if (bc > 0.05) { const bx = X + R * Math.sin(ang + Math.PI); k.save(); k.translate(bx, Y); k.scale(bc, 1); txt(k, en ? 'SODA' : '汽水', 0, 1, `900 15px ${EN}`, C.blueL, 'center', 'middle', '1px'); k.restore(); }
       // 立体阴影。
       const sh = k.createLinearGradient(X - R, 0, X + R, 0); sh.addColorStop(0, 'rgba(30,30,33,.28)'); sh.addColorStop(0.35, 'rgba(255,255,255,.28)'); sh.addColorStop(0.55, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(30,30,33,.3)');
       k.fillStyle = sh; k.fillRect(X - R, H0 - 8, R * 2, H1 - H0 + 16); k.restore();
@@ -215,7 +221,7 @@ MotionPrompt.pack('lp3', function () {
 
   // @element 03
   // 03 速度倾斜：滚动越快，图片倾斜越大；停止后恢复直立。
-  CELLS[2] = (k, w, h, u) => {
+  CELLS[2] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
     u = snapU(u);
     frame(k, 0);
     const Y = t => steps([[0.25, 0], [1.25, 240], [1.95, 240], [2.55, 480], [3.25, 480], [4.45, 720]], t);   // 滚动量，每个周期前进 720 像素，即六段。
@@ -238,7 +244,7 @@ MotionPrompt.pack('lp3', function () {
       }
       // 右下角速度刻度。
       k.fillStyle = 'rgba(30,30,33,.82)'; rr(k, 380, 136, 112, 24, 12); k.fill();
-      txt(k, 'skew', 394, 148.5, `600 10px ${MONO}`, 'rgba(255,255,255,.7)', 'left', 'middle');
+      txt(k, lang === 'en' ? 'skew' : '倾角', 394, 148.5, `600 10px ${MONO}`, 'rgba(255,255,255,.7)', 'left', 'middle');
       txt(k, `${(sk * 180 / Math.PI).toFixed(1)}°`, 478, 148.5, `700 11px ${MONO}`, C.blueL, 'right', 'middle');
       sbar(k, mod(y, 720) / 720, 0.25);
     });
@@ -246,12 +252,13 @@ MotionPrompt.pack('lp3', function () {
 
   // @element 04
   // 04 分栏反向滚动：左右两列反向移动，使下一组内容同时对齐。
-  CELLS[3] = (k, w, h, u) => {
+  CELLS[3] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
+    const en = lang === 'en';
     u = snapU(u);
     frame(k, 0);
     const s = steps([[0.35, 0], [1.15, 1], [1.95, 1], [2.75, 2], [3.6, 2], [4.45, 0]], u);   // 当前组，范围为 0～2。
     const HW = VW / 2;
-    const SEC = [[C.blue, '01', 'COLOR', 0], [C.blueL, '02', 'SHAPE', 1], [C.blueM, '03', 'MOTION', 3]];
+    const SEC = [[C.blue, '01', en ? 'COLOR' : '色彩', 0], [C.blueL, '02', en ? 'SHAPE' : '形状', 1], [C.blueM, '03', en ? 'MOTION' : '动感', 3]];
     view(k, () => {
       // 左列按 0、1、2 自上而下排列，向上移动。
       k.save(); k.beginPath(); k.rect(0, 0, HW, VH); k.clip();
@@ -289,7 +296,8 @@ MotionPrompt.pack('lp3', function () {
 
   // @element 05
   // 05 收缩页眉：满宽页眉随滚动收缩成悬浮的胶囊形导航，返回顶部时展开。
-  CELLS[4] = (k, w, h, u) => {
+  CELLS[4] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
+    const en = lang === 'en';
     u = snapU(u);
     frame(k, 0);
     const y = steps([[0.4, 0], [1.9, 150], [2.9, 150], [4.3, 0]], u);     // 滚动量。
@@ -298,8 +306,8 @@ MotionPrompt.pack('lp3', function () {
       // 页面内容。
       k.save(); k.translate(0, -y);
       art(k, 0, 0, VW, 150, 0, 0);
-      txt(k, 'SUMMER', 30, 98, `900 38px ${EN}`, '#fff', 'left', 'alphabetic', '2px');
-      txt(k, 'COLLECTION', 32, 120, `800 14px ${EN}`, 'rgba(255,255,255,.85)', 'left', 'alphabetic', '3px');
+      txt(k, en ? 'SUMMER' : '夏日', 30, 98, `900 38px ${EN}`, '#fff', 'left', 'alphabetic', '2px');
+      txt(k, en ? 'COLLECTION' : '系列', 32, 120, `800 14px ${EN}`, 'rgba(255,255,255,.85)', 'left', 'alphabetic', '3px');
       for (let i = 0; i < 4; i++) { art(k, 24 + i * 120, 170, 106, 84, i + 2, 8); bars(k, 24 + i * 120, 262, 90, 2); }
       art(k, 24, 300, 466, 70, 4, 8);
       k.restore();
@@ -309,12 +317,12 @@ MotionPrompt.pack('lp3', function () {
       k.fillStyle = mix('#FFFFFF', C.ink, q * 0.92); rr(k, hx, hy, hw, hh, r); k.fill(); k.restore();
       const ink = mix(C.ink, '#FFFFFF', q), cy = hy + hh / 2;
       k.fillStyle = C.blue; k.beginPath(); k.arc(hx + lerp(22, 20, q), cy, lerp(7, 6, q), 0, 7); k.fill();
-      txt(k, 'PALETTE', hx + lerp(34, 31, q), cy + 0.5, `800 ${lerp(13, 11, q)}px ${EN}`, ink, 'left', 'middle', '1px');
-      const nav = ['Shop', 'Story', 'Blog'];
+      txt(k, en ? 'PALETTE' : '调色盘', hx + lerp(34, 31, q), cy + 0.5, `800 ${lerp(13, 11, q)}px ${EN}`, ink, 'left', 'middle', '1px');
+      const nav = en ? ['Shop', 'Story', 'Blog'] : ['商店', '故事', '日志'];
       nav.forEach((s, i) => txt(k, s, hx + hw - lerp(232, 168, q) + i * lerp(56, 40, q), cy + 0.5, `600 ${lerp(12, 10.5, q)}px ${EN}`, ink, 'left', 'middle'));
       const bw = lerp(82, 30, q), bh = lerp(28, 24, q);
       k.fillStyle = C.blue; rr(k, hx + hw - bw - lerp(14, 6, q), cy - bh / 2, bw, bh, bh / 2); k.fill();
-      k.globalAlpha = 1 - q; txt(k, '购物车', hx + hw - bw / 2 - lerp(14, 6, q), cy + 0.5, `700 11px ${JP}`, '#fff', 'center', 'middle'); k.globalAlpha = 1;
+      k.globalAlpha = 1 - q; txt(k, en ? 'Cart' : '购物车', hx + hw - bw / 2 - lerp(14, 6, q), cy + 0.5, `700 11px ${JP}`, '#fff', 'center', 'middle'); k.globalAlpha = 1;
       if (q > 0) { k.globalAlpha = q; k.strokeStyle = '#fff'; k.lineWidth = 1.8; const bx = hx + hw - bw / 2 - 6, by = cy; k.beginPath(); k.moveTo(bx - 6, by - 4); k.lineTo(bx - 4, by + 4); k.lineTo(bx + 5, by + 4); k.lineTo(bx + 6, by - 2); k.lineTo(bx - 5, by - 2); k.stroke(); k.globalAlpha = 1; }
       sbar(k, y / 150, 0.45);
     });
@@ -322,7 +330,8 @@ MotionPrompt.pack('lp3', function () {
 
   // @element 06
   // 06 页脚揭示：页脚固定在正文下方，滚动到底部时正文向上移开，露出页脚。
-  CELLS[5] = (k, w, h, u) => {
+  CELLS[5] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
+    const en = lang === 'en';
     u = snapU(u);
     frame(k, 0);
     const y = steps([[0.35, 0], [2.0, 130], [3.0, 130], [4.35, 0]], u);   // 滚动 130 像素时完全露出页脚。
@@ -332,9 +341,10 @@ MotionPrompt.pack('lp3', function () {
       const FY = VH - 130;
       k.fillStyle = C.blue; k.fillRect(0, FY, VW, 130);
       const fy = FY + 26 * (1 - q);
-      txt(k, "Let's make", 28, fy + 48, `900 28px ${EN}`, '#fff');
-      txt(k, 'something.', 28, fy + 80, `900 28px ${EN}`, C.blueL);
-      [['Work', 'About'], ['Blog', 'Contact']].forEach((col, i) => col.forEach((s, j) => txt(k, s, 290 + i * 80, fy + 44 + j * 22, `600 12px ${EN}`, 'rgba(255,255,255,.85)')));
+      txt(k, en ? 'Let\'s make' : '我们一起', 28, fy + 48, `900 28px ${EN}`, '#fff');
+      txt(k, en ? 'something.' : '做点新东西。', 28, fy + 80, `900 28px ${EN}`, C.blueL);
+      const links = en ? [['Work', 'About'], ['Blog', 'Contact']] : [['作品', '关于我们'], ['日志', '联系']];
+      links.forEach((col, i) => col.forEach((s, j) => txt(k, s, 290 + i * 80, fy + 44 + j * 22, `600 12px ${EN}`, 'rgba(255,255,255,.85)')));
       k.fillStyle = '#FFFFFF'; k.beginPath(); k.arc(462, fy + 66, 16, 0, 7); k.fill();
       k.strokeStyle = C.blue; k.lineWidth = 2.2; k.beginPath(); k.moveTo(456, fy + 66); k.lineTo(468, fy + 66); k.moveTo(463, fy + 61); k.lineTo(468, fy + 66); k.lineTo(463, fy + 71); k.stroke();
       // 正文覆盖在页脚上方，随滚动向上移动。
@@ -342,7 +352,7 @@ MotionPrompt.pack('lp3', function () {
       k.shadowColor = `rgba(30,30,33,${0.35 * Math.min(1, q * 4)})`; k.shadowBlur = 18; k.shadowOffsetY = 6;
       k.fillStyle = '#fff'; rr(k, 0, -10, VW, VH + 10, [0, 0, 14 * Math.min(1, q * 3), 14 * Math.min(1, q * 3)]); k.fill();
       k.shadowColor = 'transparent';
-      txt(k, 'WORKS', 28, 40, `800 11px ${EN}`, C.blue, 'left', 'alphabetic', '2px');
+      txt(k, en ? 'WORKS' : '精选作品', 28, 40, `800 11px ${EN}`, C.blue, 'left', 'alphabetic', '2px');
       for (let i = 0; i < 3; i++) { art(k, 28 + i * 156, 54, 142, 78, i + 1, 8); bars(k, 28 + i * 156, 142, 110, 2); }
       k.restore();
       sbar(k, q, 0.55);
@@ -351,11 +361,12 @@ MotionPrompt.pack('lp3', function () {
 
   // @element 07
   // 07 封面流：中央封面正对观众，两侧封面倾斜叠放；切换时下一张转到正面，地面显示倒影。
-  CELLS[6] = (k, w, h, u) => {
+  CELLS[6] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
+    const en = lang === 'en';
     u = snapU(u);
     frame(k, 0);
     const p = steps([[0.25, 0], [0.75, 1], [1.05, 1], [1.55, 2], [1.85, 2], [2.35, 3], [3.0, 3], [4.3, 0]], u);   // 正面封面编号，范围为 0～3。
-    const NAMES = ['Sunset Club', 'Lemon Tree', 'Mint Night', 'Pink Noise', 'Blue Hour', 'Deep Sea'];
+    const NAMES = en ? ['Sunset Club', 'Lemon Tree', 'Mint Night', 'Pink Noise', 'Blue Hour', 'Deep Sea'] : ['日落俱乐部', '柠檬树', '薄荷之夜', '粉红噪声', '蓝色时刻', '深海'];
     view(k, () => {
       const bg = k.createLinearGradient(0, 0, 0, VH); bg.addColorStop(0, '#FFFFFF'); bg.addColorStop(1, C.desk); k.fillStyle = bg; k.fillRect(0, 0, VW, VH);
       const CX = 255, CY = 70, S = 88;
@@ -384,7 +395,7 @@ MotionPrompt.pack('lp3', function () {
       // 显示当前正面封面的曲名。
       const near = Math.round(p), la = clamp(1 - Math.abs(p - near) * 3);
       txt(k, NAMES[mod(near, 6)], CX, 140, `800 13px ${EN}`, rgba(C.ink, la), 'center');
-      txt(k, 'LP3 Records', CX, 156, `500 10px ${EN}`, rgba(C.sub, la), 'center');
+      txt(k, en ? 'LP3 Records' : '第三辑唱片', CX, 156, `500 10px ${EN}`, rgba(C.sub, la), 'center');
       // 切换位置指示点。
       k.fillStyle = C.faint; rr(k, 150, 162, 210, 4, 2); k.fill();
       k.fillStyle = C.blue; rr(k, 150 + 210 * p / 5, 160, 36, 8, 4); k.fill();
@@ -393,7 +404,7 @@ MotionPrompt.pack('lp3', function () {
 
   // @element 08
   // 08 无限画布：拖动连续铺满作品的画布，可向任意方向浏览而不触及边缘。
-  CELLS[7] = (k, w, h, u) => {
+  CELLS[7] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
     u = snapU(u);
     frame(k, 0);
     // 每个周期拖动两次，先向左上，再向左；横向前进六张、纵向前进两行。瓷砖按 6×2 重复，因此无接缝。
@@ -420,13 +431,14 @@ MotionPrompt.pack('lp3', function () {
       grabber(k, gx, gy, on);
       // 右上角提示。
       k.fillStyle = 'rgba(30,30,33,.82)'; rr(k, 392, 10, 106, 20, 10); k.fill();
-      txt(k, 'DRAG TO EXPLORE', 445, 20.5, `700 8.5px ${EN}`, '#fff', 'center', 'middle', '1px');
+      txt(k, lang === 'en' ? 'DRAG TO EXPLORE' : '拖动浏览', 445, 20.5, `700 8.5px ${EN}`, '#fff', 'center', 'middle', '1px');
     });
   };
 
   // @element 09
   // 09 程序坞菜单：光标经过底部图标时，邻近图标放大抬起，并推开周围图标。
-  CELLS[8] = (k, w, h, u) => {
+  CELLS[8] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
+    const en = lang === 'en';
     u = snapU(u);
     frame(k, 1);
     const [cx, cy] = path([[0, 560, 150], [0.5, 470, 136], [2.2, 110, 136], [2.6, 110, 136], [4.2, 470, 136], [4.7, 560, 150]], u);
@@ -434,10 +446,10 @@ MotionPrompt.pack('lp3', function () {
       const bg = k.createLinearGradient(0, 0, VW, VH); bg.addColorStop(0, C.blueBg); bg.addColorStop(0.55, C.blueXL); bg.addColorStop(1, C.blueL); k.fillStyle = bg; k.fillRect(0, 0, VW, VH);
       k.fillStyle = 'rgba(255,255,255,.55)'; k.beginPath(); k.arc(90, 30, 60, 0, 7); k.fill();
       txt(k, '10:24', 482, 46, `200 30px ${EN}`, C.ink, 'right');
-      txt(k, 'Tuesday, Nov 24', 481, 62, `600 10px ${EN}`, C.sub, 'right');
+      txt(k, en ? 'Tuesday, Nov 24' : '11 月 24 日 星期二', 481, 62, `600 10px ${EN}`, C.sub, 'right');
       // 图标倍率为 1 + 0.85·exp(−(d/46)²)，d 为与光标的水平距离。光标离开后缓慢恢复为 1。
       const N = 7, BASE = 34, GAP = 8, ICONS = [C.blue, C.blueM, C.blue, C.blueM, C.blue, C.blueM, C.blue];
-      const lab = ['主页', '照片', '备忘', '音乐', '地图', '设置', '废纸篓'];
+      const lab = en ? ['Home', 'Photos', 'Notes', 'Music', 'Maps', 'Settings', 'Trash'] : ['主页', '照片', '备忘', '音乐', '地图', '设置', '废纸篓'];
       let in1 = clamp(P(u, 0.35, 0.65)) * (1 - clamp(P(u, 4.15, 4.45)));
       const base0 = (VW - (N * BASE + (N - 1) * GAP)) / 2;
       const sc = [];
@@ -472,7 +484,8 @@ MotionPrompt.pack('lp3', function () {
 
   // @element 10
   // 10 全息卡片：卡片随光标倾斜，彩虹箔面和反光追随光标移动。
-  CELLS[9] = (k, w, h, u) => {
+  CELLS[9] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
+    const en = lang === 'en';
     u = snapU(u);
     frame(k, 1);
     const cx = 255 + 112 * Math.sin(W1 * u), cy = 86 + 40 * Math.sin(2 * W1 * u);     // 光标沿八字路径移动。
@@ -498,9 +511,9 @@ MotionPrompt.pack('lp3', function () {
       g.save(); g.translate(CWd / 2, 52); g.fillStyle = C.blueL; g.beginPath();
       for (let i = 0; i < 10; i++) { const r = i % 2 ? 13 : 30, a = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
       g.closePath(); g.fill(); g.fillStyle = C.ink; [-7, 7].forEach(ex => { g.beginPath(); g.arc(ex, 0, 2.6, 0, 7); g.fill(); }); g.restore();
-      g.fillStyle = C.blue; rr(g, 10, 10, 44, 15, 7.5); g.fill(); txt(g, '★ RARE', 32, 18, `800 8.5px ${EN}`, '#fff', 'center', 'middle');
-      txt(g, 'No.241', 12, CHd - 12, `700 9px ${MONO}`, 'rgba(255,255,255,.85)');
-      txt(g, 'STARLING', CWd - 12, CHd - 12, `800 11px ${EN}`, '#fff', 'right', 'alphabetic', '1.5px');
+      g.fillStyle = C.blue; rr(g, 10, 10, 44, 15, 7.5); g.fill(); txt(g, en ? '★ RARE' : '★ 稀有', 32, 18, `800 8.5px ${EN}`, '#fff', 'center', 'middle');
+      txt(g, en ? 'No.241' : '编号 241', 12, CHd - 12, `700 9px ${MONO}`, 'rgba(255,255,255,.85)');
+      txt(g, en ? 'STARLING' : '星灵', CWd - 12, CHd - 12, `800 11px ${EN}`, '#fff', 'right', 'alphabetic', '1.5px');
       // 光标所在侧的白色反光。
       const gx = CWd / 2 + nx * 70, gy = CHd / 2 + ny * 40;
       const gl = g.createRadialGradient(gx, gy, 2, gx, gy, 90); gl.addColorStop(0, 'rgba(255,255,255,.55)'); gl.addColorStop(1, 'rgba(255,255,255,0)');
@@ -521,15 +534,16 @@ MotionPrompt.pack('lp3', function () {
 
   // @element 11
   // 11 图片轨迹：光标经过之处依次留下图片，旧图片逐渐缩小消失。
-  CELLS[10] = (k, w, h, u) => {
+  CELLS[10] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
+    const en = lang === 'en';
     u = snapU(u);
     frame(k, 1);
     const pos = t => [255 + 185 * Math.sin(W1 * t), 88 + 46 * Math.sin(2 * W1 * t + 0.6)];   // 光标的八字轨迹。
     const DT = CYC / 40, LIFE = 0.85;                                     // 每 0.1175 秒生成一张，0.85 秒后消失。
     view(k, () => {
       k.fillStyle = C.blueBg; k.fillRect(0, 0, VW, VH);
-      txt(k, 'PORTFOLIO', VW / 2, 98, `900 54px ${EN}`, rgba(C.ink, 0.92), 'center', 'alphabetic', '4px');
-      txt(k, 'Photo / Art / Motion — 2026', VW / 2, 124, `600 11px ${EN}`, C.sub, 'center');
+      txt(k, en ? 'PORTFOLIO' : '作品集', VW / 2, 98, `900 54px ${EN}`, rgba(C.ink, 0.92), 'center', 'alphabetic', '4px');
+      txt(k, en ? 'Photo / Art / Motion — 2026' : '摄影 / 艺术 / 动态设计 · 2026', VW / 2, 124, `600 11px ${EN}`, C.sub, 'center');
       const n0 = Math.floor(u / DT);
       for (let j = Math.ceil(LIFE / DT); j >= 0; j--) {
         const n = n0 - j, t0 = n * DT, age = u - t0;
@@ -549,7 +563,7 @@ MotionPrompt.pack('lp3', function () {
 
   // @element 12
   // 12 流体模拟：光标路径生成彩色烟雾，烟雾旋转扩散并逐渐变淡。
-  CELLS[11] = (k, w, h, u) => {
+  CELLS[11] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
     u = snapU(u);
     frame(k, 1);
     const pos = t => [255 + 170 * Math.sin(W1 * t), 86 + 48 * Math.sin(2 * W1 * t)];   // 光标沿八字路径移动。
@@ -579,14 +593,15 @@ MotionPrompt.pack('lp3', function () {
         const q = Math.min(1, sw * 1.6);                                  // 烟雾浓度；颜色由重叠粒子的加权平均决定。
         return `rgb(${lerp(bg[0], r / sw, q) | 0},${lerp(bg[1], g / sw, q) | 0},${lerp(bg[2], b / sw, q) | 0})`;
       });
-      txt(k, 'Touch the color.', 30, 150, `800 15px ${EN}`, C.ink);
+      txt(k, lang === 'en' ? 'Touch the color.' : '滑动，让色彩流动。', 30, 150, `800 15px ${EN}`, C.ink);
       const [cx, cy] = pos(u); cursor(k, cx, cy, 0, C.ink);
     });
   };
 
   // @element 13
   // 13 刮刮卡：硬币刮去表面涂层，露出中奖内容；刮到一定程度后整层淡出。
-  CELLS[12] = (k, w, h, u) => {
+  CELLS[12] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
+    const en = lang === 'en';
     u = snapU(u);
     frame(k, 1);
     const X = 150, Y = 30, CWd = 211, CHd = 106;
@@ -594,15 +609,15 @@ MotionPrompt.pack('lp3', function () {
     const coin = t => [X + 24 + (CWd - 48) * tri((t - 0.45) / 0.42), Y + 20 + (CHd - 40) * clamp((t - 0.45) / 2.0)];
     view(k, () => {
       k.fillStyle = C.blueBg; k.fillRect(0, 0, VW, VH);
-      txt(k, 'LUCKY DRAW', VW / 2, 20, `800 10px ${EN}`, C.blue, 'center', 'middle', '3px');
+      txt(k, en ? 'LUCKY DRAW' : '幸运抽奖', VW / 2, 20, `800 10px ${EN}`, C.blue, 'center', 'middle', '3px');
       // 涂层下的中奖内容。
       const pop = eBack(clamp((u - 2.6) / 0.35)) * (u < 4.1 ? 1 : 1);
       k.save(); k.shadowColor = 'rgba(30,30,33,.18)'; k.shadowBlur = 12; k.shadowOffsetY = 4; k.fillStyle = '#FFFFFF'; rr(k, X, Y, CWd, CHd, 12); k.fill(); k.restore();
       const R = rng(13);
       for (let i = 0; i < 26; i++) { k.fillStyle = PAL[i % 5]; const x = X + 8 + R() * (CWd - 16), y = Y + 8 + R() * (CHd - 16); k.save(); k.translate(x, y); k.rotate(R() * 3); k.fillRect(-3, -1.5, 6, 3); k.restore(); }
       k.save(); k.translate(X + CWd / 2, Y + CHd / 2); const ps = 1 + 0.08 * Math.sin(Math.PI * clamp((u - 2.6) / 0.35)); k.scale(ps, ps);
-      txt(k, '中奖了！', 0, -14, `900 20px ${JP}`, C.ink, 'center', 'middle');
-      txt(k, '30% OFF', 0, 16, `900 26px ${EN}`, C.blue, 'center', 'middle', '1px'); k.restore();
+      txt(k, en ? 'You win!' : '中奖了！', 0, -14, `900 20px ${JP}`, C.ink, 'center', 'middle');
+      txt(k, en ? '30% OFF' : '七折', 0, 16, `900 26px ${EN}`, C.blue, 'center', 'middle', '1px'); k.restore();
       // 在离屏画布绘制涂层，再擦除硬币经过的部分。
       const fadeOut = clamp((u - 2.55) / 0.35), fadeIn = clamp((u - 4.1) / 0.45);
       const showFresh = u >= 4.1;
@@ -611,7 +626,7 @@ MotionPrompt.pack('lp3', function () {
         const [c, g] = layer(k, 'scratch', CWd, CHd);
         const fg = g.createLinearGradient(0, 0, CWd, CHd); fg.addColorStop(0, C.blueM); fg.addColorStop(0.5, C.blueL); fg.addColorStop(1, C.blueM); g.fillStyle = fg; rr(g, 0, 0, CWd, CHd, 12); g.fill();
         g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 6; for (let i = -CHd; i < CWd; i += 16) { g.beginPath(); g.moveTo(i, CHd); g.lineTo(i + CHd, 0); g.stroke(); }
-        txt(g, '刮开这里', CWd / 2, CHd / 2 + 1, `800 14px ${JP}`, '#fff', 'center', 'middle', '1px');
+        txt(g, en ? 'Scratch here' : '刮开这里', CWd / 2, CHd / 2 + 1, `800 14px ${JP}`, '#fff', 'center', 'middle', '1px');
         if (!showFresh && u > 0.45) {
           g.globalCompositeOperation = 'destination-out'; g.strokeStyle = '#000'; g.lineWidth = 24; g.lineCap = 'round'; g.lineJoin = 'round';
           g.beginPath(); const t1 = Math.min(u, 2.45);
@@ -633,19 +648,24 @@ MotionPrompt.pack('lp3', function () {
 
   // @element 14
   // 14 滑动卡片：右滑点赞、左滑跳过；顶层卡片倾斜飞出，底层卡片向前补位。
-  CELLS[13] = (k, w, h, u) => {
+  CELLS[13] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
+    const en = lang === 'en';
     u = snapU(u);
     frame(k, 1);
-    const CARDS = [['柠檬挞', '★ 4.8 · 收藏 1,204', 3], ['薄荷莫吉托', '★ 4.6 · 收藏 862', 2]];   // 两张推荐食谱卡片交替显示。
+    const like = en ? 'LIKE' : '喜欢';
+    const skip = en ? 'NOPE' : '跳过';
+    const CARDS = en
+      ? [['Lemon tart', '★ 4.8 · 1,204 saves', 3], ['Mint mojito', '★ 4.6 · 862 saves', 2]]
+      : [['柠檬挞', '★ 4.8 · 收藏 1,204', 3], ['薄荷莫吉托', '★ 4.6 · 收藏 862', 2]];
     // 第一张在 0.3～1.1 秒右移、1.1～1.45 秒飞出；第二张在 2.4～3.2 秒左移、3.2～3.55 秒飞出。
     const sw = (t0) => { const d = 90 * eIO(P(u, t0, t0 + 0.8)), f = eIn(P(u, t0 + 0.8, t0 + 1.15)); return d + f * 320; };
     const out1 = sw(0.3), out2 = -sw(2.4);
     const up1 = eOut(P(u, 1.1, 1.5)), up2 = eOut(P(u, 3.2, 3.6));       // 底层卡片向前补位的进度。
     view(k, () => {
       k.fillStyle = C.blueXL; k.fillRect(0, 0, VW, VH);
-      txt(k, 'TODAY\'S RECIPES', 26, 30, `800 10px ${EN}`, C.blue, 'left', 'middle', '2px');
-      txt(k, '← 跳过', 70, 150, `700 11px ${JP}`, rgba(C.sub, 0.45 + 0.55 * clamp(-out2 / 90)), 'center', 'middle');
-      txt(k, '喜欢 →', 440, 150, `700 11px ${JP}`, rgba(C.blue, 0.45 + 0.55 * clamp(out1 / 90) * (u < 2 ? 1 : 0)), 'center', 'middle');
+      txt(k, en ? 'TODAY\'S RECIPES' : '今日食谱', 26, 30, `800 10px ${EN}`, C.blue, 'left', 'middle', '2px');
+      txt(k, en ? '← Skip' : '← 跳过', 70, 150, `700 11px ${JP}`, rgba(C.sub, 0.45 + 0.55 * clamp(-out2 / 90)), 'center', 'middle');
+      txt(k, en ? 'Like →' : '喜欢 →', 440, 150, `700 11px ${JP}`, rgba(C.blue, 0.45 + 0.55 * clamp(out1 / 90) * (u < 2 ? 1 : 0)), 'center', 'middle');
       const card = (idx, dx, depth, stamp, al = 1) => {
         if (al <= 0) return;
         const [ttl, sub, v] = CARDS[idx], s = 1 - depth * 0.06, dy = depth * 9;
@@ -653,16 +673,16 @@ MotionPrompt.pack('lp3', function () {
         k.shadowColor = 'rgba(30,30,33,.18)'; k.shadowBlur = 12; k.shadowOffsetY = 4; k.fillStyle = '#fff'; rr(k, -78, -72, 156, 144, 14); k.fill(); k.shadowColor = 'transparent';
         art(k, -70, -64, 140, 86, v, 9);
         txt(k, ttl, -68, 40, `800 12.5px ${JP}`, C.ink); txt(k, sub, -68, 58, `500 10px ${JP}`, C.sub);
-        if (stamp) { const [lb, col, a] = stamp; if (a > 0) { k.save(); k.globalAlpha = a; k.rotate(lb === 'LIKE' ? -0.25 : 0.25); k.fillStyle = 'rgba(255,255,255,.92)'; rr(k, -36, -44, 72, 28, 6); k.fill(); k.strokeStyle = col; k.lineWidth = 3; k.stroke(); txt(k, lb, 0, -29.5, `900 15px ${EN}`, col, 'center', 'middle', '2px'); k.restore(); } }
+        if (stamp) { const [lb, col, a] = stamp; if (a > 0) { k.save(); k.globalAlpha = a; k.rotate(lb === like ? -0.25 : 0.25); k.fillStyle = 'rgba(255,255,255,.92)'; rr(k, -36, -44, 72, 28, 6); k.fill(); k.strokeStyle = col; k.lineWidth = 3; k.stroke(); txt(k, lb, 0, -29.5, `900 15px ${EN}`, col, 'center', 'middle', '2px'); k.restore(); } }
         k.restore();
       };
       // 从后向前绘制第三张、第二张、顶层卡片。
       if (u < 2.0) {
         card(1, 0, 3 - up1, null, up1); card(0, 0, 2 - up1, null); card(1, 0, 1 - up1, null);
-        card(0, out1, 0, ['LIKE', C.blue, clamp(out1 / 60)]);
+        card(0, out1, 0, [like, C.blue, clamp(out1 / 60)]);
       } else {
         card(0, 0, 3 - up2, null, up2); card(1, 0, 2 - up2, null); card(0, 0, 1 - up2, null);
-        card(1, out2, 0, ['NOPE', C.sub, clamp(-out2 / 60)]);
+        card(1, out2, 0, [skip, C.sub, clamp(-out2 / 60)]);
       }
       // 抓取标记。
       const on1 = u > 0.3 && u < 1.1, on2 = u > 2.4 && u < 3.2;
@@ -673,12 +693,15 @@ MotionPrompt.pack('lp3', function () {
 
   // @element 15
   // 15 翻页字符：字符板沿中线翻转，经过若干过渡字符后停到目标字符；各列从左至右依次延迟。
-  CELLS[14] = (k, w, h, u) => {
+  CELLS[14] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
+    const en = lang === 'en';
     u = snapU(u);
     frame(k, 1);
-    const WORDS = ['TOKYO 09:30', 'PARIS 11:05', 'SEOUL 13:40'];
+    const cities = en ? ['TOKYO', 'PARIS', 'SEOUL'] : ['东京', '巴黎', '首尔'];
+    const times = ['09:30', '11:05', '13:40'];
+    const WORDS = cities.map((city, i) => city.padEnd(5) + ' ' + times[i]);
     const START = [0.5, 2.0, 3.5];                                        // 0→1、1→2、2→0 三次切换的开始时间。
-    const CH = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:';
+    const CH = en ? ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:' : ' 东京巴黎首尔0123456789:';
     const FL = 0.09, STAG = 0.045;                                        // 每次翻页 0.09 秒，相邻字符延迟 0.045 秒。
     // 返回第 i 个字符在时间 u 的 [当前字符, 下一字符, 翻页进度]。
     const state = i => {
@@ -696,8 +719,8 @@ MotionPrompt.pack('lp3', function () {
     view(k, () => {
       k.fillStyle = C.blueBg; k.fillRect(0, 0, VW, VH);
       k.fillStyle = C.ink; rr(k, 24, 30, 463, 110, 14); k.fill();
-      txt(k, 'DEPARTURES', 44, 52, `800 10px ${EN}`, C.blue, 'left', 'middle', '3px');
-      txt(k, '出发', 467, 52, `800 11px ${JP}`, 'rgba(255,255,255,.7)', 'right', 'middle');
+      txt(k, en ? 'DEPARTURES' : '发车时刻', 44, 52, `800 10px ${EN}`, C.blue, 'left', 'middle', '3px');
+      txt(k, en ? 'Local time' : '当地时间', 467, 52, `800 11px ${JP}`, 'rgba(255,255,255,.7)', 'right', 'middle');
       const N = 11, FW = 34, FH = 54, G = 4, x0 = (VW - (N * FW + (N - 1) * G)) / 2, y0 = 66, mid = y0 + FH / 2;
       const glyph = (c, x, i) => txt(k, c, x + FW / 2, mid + 1.5, `800 30px ${MONO}`, i >= 6 ? C.blueL : '#fff', 'center', 'middle');
       const half = (c, x, i, top, sy = 1) => {       // 上半片或下半片，通过 sy 围绕中线缩放。
@@ -723,7 +746,8 @@ MotionPrompt.pack('lp3', function () {
 
   // @element 16
   // 16 FLIP 动画：筛选时不匹配的卡片缩小消失，其余卡片从旧位置平滑移动到新位置。
-  CELLS[15] = (k, w, h, u) => {
+  CELLS[15] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
+    const en = lang === 'en';
     u = snapU(u);
     frame(k, 1);
     const TYPE = [0, 1, 0, 1, 1, 0, 0, 1], V = [1, 0, 4, 2, 3, 1, 4, 5];   // 0 为照片（山形），1 为插画（圆与条纹）。
@@ -737,12 +761,12 @@ MotionPrompt.pack('lp3', function () {
     const sel = u >= 0.6 && u < 2.6 ? 1 : 0;
     view(k, () => {
       k.fillStyle = '#fff'; k.fillRect(0, 0, VW, VH);
-      ['全部', '照片', '插画'].forEach((s, i) => {
+      (en ? ['All', 'Photos', 'Art'] : ['全部', '照片', '插画']).forEach((s, i) => {
         const x = 24 + i * 72, on = i === (sel ? 1 : 0);
         k.fillStyle = on ? C.ink : C.soft; rr(k, x, 12, 64, 22, 11); k.fill();
         txt(k, s, x + 32, 23.5, `700 10.5px ${JP}`, on ? '#fff' : C.ink, 'center', 'middle');
       });
-      txt(k, `${sel ? 4 : 8} 项`, 487, 23.5, `600 10px ${JP}`, C.sub, 'right', 'middle');
+      txt(k, `${sel ? 4 : 8} ${en ? 'items' : '项'}`, 487, 23.5, `600 10px ${JP}`, C.sub, 'right', 'middle');
       for (let i = 0; i < 8; i++) {
         const [x0, y0] = slot(i);
         if (TYPE[i] === 1) {
@@ -761,7 +785,8 @@ MotionPrompt.pack('lp3', function () {
 
   // @element 17
   // 17 液态玻璃：圆角玻璃条在彩色标题上移动，放大并扭曲下方图文。
-  CELLS[16] = (k, w, h, u) => {
+  CELLS[16] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
+    const en = lang === 'en';
     u = snapU(u);
     frame(k, 2);
     view(k, () => {
@@ -772,10 +797,10 @@ MotionPrompt.pack('lp3', function () {
       [[C.blueL, 110 + 40 * Math.sin(W1 * u), 40 + 14 * Math.cos(W1 * u), 62], ['#FFFFFF', 400 + 30 * Math.cos(W1 * u), 140, 70], [C.blueXL, 280, 10 + 12 * Math.sin(2 * W1 * u), 54]]
         .forEach(([col, x, y, r]) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); });
       g.filter = 'none';
-      txt(g, 'LIGHT', 30, 74, `900 46px ${EN}`, '#fff', 'left', 'alphabetic', '2px');
-      txt(g, 'IN MOTION', 30, 112, `900 34px ${EN}`, 'rgba(255,255,255,.92)', 'left', 'alphabetic', '2px');
+      txt(g, en ? 'LIGHT' : '光影', 30, 74, `900 46px ${EN}`, '#fff', 'left', 'alphabetic', '2px');
+      txt(g, en ? 'IN MOTION' : '流转', 30, 112, `900 34px ${EN}`, 'rgba(255,255,255,.92)', 'left', 'alphabetic', '2px');
       g.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 2; i++) { rr(g, 32, 128 + i * 11, i ? 120 : 190, 5, 2.5); g.fill(); }
-      g.fillStyle = '#fff'; rr(g, 380, 22, 100, 26, 13); g.fill(); txt(g, 'JOIN NOW', 430, 35.5, `800 11px ${EN}`, C.blue, 'center', 'middle', '1px');
+      g.fillStyle = '#fff'; rr(g, 380, 22, 100, 26, 13); g.fill(); txt(g, en ? 'JOIN NOW' : '立即加入', 430, 35.5, `800 11px ${EN}`, C.blue, 'center', 'middle', '1px');
       g.restore();
       k.drawImage(bgc, 0, 0, VW, VH);
       // 透镜左右往返，并略微上下移动。
@@ -798,7 +823,8 @@ MotionPrompt.pack('lp3', function () {
 
   // @element 18
   // 18 竖纹玻璃：竖槽玻璃后的色块与文字被逐槽压缩并晕开，玻璃板缓慢左右移动。
-  CELLS[17] = (k, w, h, u) => {
+  CELLS[17] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
+    const en = lang === 'en';
     u = snapU(u);
     frame(k, 2);
     view(k, () => {
@@ -807,8 +833,8 @@ MotionPrompt.pack('lp3', function () {
         [['#FFFFFF', 330 + 70 * Math.sin(W1 * u), 70 + 30 * Math.cos(W1 * u), 52], [C.blueL, 420 + 40 * Math.cos(W1 * u + 1), 130, 40], [C.blueXL, 250, 20 + 20 * Math.sin(2 * W1 * u), 34]]
           .forEach(([col, x, y, r]) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); });
         g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 7; g.beginPath(); g.arc(400 - 30 * Math.sin(W1 * u), 88, 46, 0, 7); g.stroke();
-        txt(g, 'SOFT', 32, 80, `900 50px ${EN}`, '#fff', 'left', 'alphabetic', '3px');
-        txt(g, 'FOCUS', 32, 128, `900 50px ${EN}`, C.blueXL, 'left', 'alphabetic', '3px');
+        txt(g, en ? 'SOFT' : '柔光', 32, 80, `900 50px ${EN}`, '#fff', 'left', 'alphabetic', '3px');
+        txt(g, en ? 'FOCUS' : '对焦', 32, 128, `900 50px ${EN}`, C.blueXL, 'left', 'alphabetic', '3px');
       };
       const [bc, bg] = layer(k, 'fl-bg', VW, VH); blobs(bg); bg.restore();
       const [cc, cg, s] = layer(k, 'fl-blur', VW, VH); cg.filter = `blur(${2.5 * s}px)`; blobs(cg); cg.filter = 'none'; cg.restore();
@@ -829,7 +855,8 @@ MotionPrompt.pack('lp3', function () {
 
   // @element 19
   // 19 液态金属：文字与球体内的反射持续流动，呈现熔融金属质感。
-  CELLS[18] = (k, w, h, u) => {
+  CELLS[18] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
+    const en = lang === 'en';
     u = snapU(u);
     frame(k, 2);
     // 金属色阶依次为黑、蓝、浅蓝、白、中蓝、白、极浅蓝、蓝、黑。
@@ -847,7 +874,7 @@ MotionPrompt.pack('lp3', function () {
       });
       // 把文字与球体合并成遮罩，再裁切金属纹理。
       const [mc, mg] = layer(k, 'metal-m', VW, VH);
-      txt(mg, 'FLOW', 30, 112, `900 84px ${EN}`, '#000', 'left', 'alphabetic', '2px');
+      txt(mg, en ? 'FLOW' : '流动', 30, 112, `900 84px ${EN}`, '#000', 'left', 'alphabetic', '2px');
       mg.beginPath(); mg.arc(414, 80, 52, 0, 7); mg.fill(); mg.restore();
       g.globalCompositeOperation = 'destination-in'; g.drawImage(mc, 0, 0, VW, VH);
       g.globalCompositeOperation = 'source-over';
@@ -856,14 +883,15 @@ MotionPrompt.pack('lp3', function () {
       g.fillStyle = sg; g.beginPath(); g.arc(414, 80, 52, 0, 7); g.fill();
       g.restore();
       k.save(); k.shadowColor = rgba(C.blue, 0.25); k.shadowBlur = 14; k.drawImage(c, 0, 0, VW, VH); k.restore();
-      txt(k, 'Liquid metal type & objects', 32, 140, `600 11px ${EN}`, C.sub);
+      txt(k, en ? 'Liquid metal type & objects' : '液态金属文字与造型', 32, 140, `600 11px ${EN}`, C.sub);
       k.fillStyle = 'rgba(30,30,33,.08)'; k.beginPath(); k.ellipse(414, 150, 46, 6, 0, 0, 7); k.fill();
     });
   };
 
   // @element 20
   // 20 焦散：水底的光网随波纹流动，上方叠加泳池标题和泳圈。
-  CELLS[19] = (k, w, h, u) => {
+  CELLS[19] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
+    const en = lang === 'en';
     u = snapU(u);
     frame(k, 2);
     const ph = W1 * u;
@@ -890,15 +918,16 @@ MotionPrompt.pack('lp3', function () {
       k.fillStyle = 'rgba(255,255,255,.35)'; k.beginPath(); k.ellipse(-14, -22, 12, 5, -0.6, 0, 7); k.fill();
       k.restore();
       k.save(); k.shadowColor = 'rgba(30,30,33,.3)'; k.shadowBlur = 8;
-      txt(k, 'POOL DAYS', 30, 58, `800 11px ${EN}`, 'rgba(255,255,255,.9)', 'left', 'alphabetic', '3px');
-      txt(k, '夏日，潜入水底。', 28, 96, `900 28px ${JP}`, '#fff'); k.restore();
-      k.fillStyle = '#fff'; rr(k, 30, 116, 96, 26, 13); k.fill(); txt(k, '立即预约', 78, 129.5, `800 11px ${JP}`, C.blue, 'center', 'middle');
+      txt(k, en ? 'POOL DAYS' : '泳池时光', 30, 58, `800 11px ${EN}`, 'rgba(255,255,255,.9)', 'left', 'alphabetic', '3px');
+      txt(k, en ? 'Dive into summer.' : '夏日，潜入水底。', 28, 96, `900 28px ${JP}`, '#fff'); k.restore();
+      k.fillStyle = '#fff'; rr(k, 30, 116, 96, 26, 13); k.fill(); txt(k, en ? 'Book now' : '立即预约', 78, 129.5, `800 11px ${JP}`, C.blue, 'center', 'middle');
     });
   };
 
   // @element 21
   // 21 叶影斑驳：墙面光带内的模糊叶影缓慢摇动，受光位置略亮且偏暖。
-  CELLS[20] = (k, w, h, u) => {
+  CELLS[20] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
+    const en = lang === 'en';
     u = snapU(u);
     frame(k, 2);
     view(k, () => {
@@ -924,10 +953,10 @@ MotionPrompt.pack('lp3', function () {
       g.filter = 'none'; g.restore();
       k.save(); k.globalAlpha = 0.3; k.drawImage(c, 0, 0, VW, VH); k.restore();
       // 页面内容。
-      txt(k, 'MORNING CERAMICS', 30, 50, `800 10px ${EN}`, C.blue, 'left', 'alphabetic', '3px');
-      txt(k, '盛满阳光的器皿', 28, 86, `900 26px ${JP}`, C.ink);
+      txt(k, en ? 'MORNING CERAMICS' : '晨光陶艺', 30, 50, `800 10px ${EN}`, C.blue, 'left', 'alphabetic', '3px');
+      txt(k, en ? 'Vessels for sunlight' : '盛满阳光的器皿', 28, 86, `900 26px ${JP}`, C.ink);
       bars(k, 30, 100, 160, 2, 'rgba(30,30,33,.15)');
-      k.fillStyle = C.ink; rr(k, 30, 126, 92, 26, 13); k.fill(); txt(k, 'SHOP', 76, 139.5, `800 11px ${EN}`, '#fff', 'center', 'middle', '2px');
+      k.fillStyle = C.ink; rr(k, 30, 126, 92, 26, 13); k.fill(); txt(k, en ? 'SHOP' : '选购', 76, 139.5, `800 11px ${EN}`, '#fff', 'center', 'middle', '2px');
       // 花瓶。
       k.fillStyle = 'rgba(30,30,33,.12)'; k.beginPath(); k.ellipse(330, 156, 40, 7, 0, 0, 7); k.fill();
       k.fillStyle = C.blueM; k.beginPath(); k.moveTo(312, 70); k.bezierCurveTo(292, 110, 296, 156, 330, 156); k.bezierCurveTo(364, 156, 368, 110, 348, 70); k.closePath(); k.fill();
@@ -939,7 +968,8 @@ MotionPrompt.pack('lp3', function () {
 
   // @element 22
   // 22 地形等高线：用等高线表现山体高度，地形整体缓慢起伏变形。
-  CELLS[21] = (k, w, h, u) => {
+  CELLS[21] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
+    const en = lang === 'en';
     u = snapU(u);
     frame(k, 2);
     const ph = W1 * u;
@@ -972,15 +1002,16 @@ MotionPrompt.pack('lp3', function () {
       }
       k.globalAlpha = 1;
       k.save(); k.shadowColor = 'rgba(30,30,33,.12)'; k.shadowBlur = 10; k.shadowOffsetY = 3; k.fillStyle = '#FFFFFF'; rr(k, 24, 44, 196, 84, 12); k.fill(); k.restore();
-      txt(k, 'GEO LAB OPEN DAY', 40, 68, `800 10px ${EN}`, C.blue, 'left', 'alphabetic', '2px');
-      txt(k, '画出地图之外的线', 40, 98, `900 21px ${JP}`, C.ink);
-      txt(k, '12.6 周六 · 研究所开放日', 40, 116, `600 10px ${JP}`, C.sub);
+      txt(k, en ? 'GEO LAB OPEN DAY' : '地理实验室开放日', 40, 68, `800 10px ${EN}`, C.blue, 'left', 'alphabetic', '2px');
+      txt(k, en ? 'Lines beyond the map' : '画出地图之外的线', 40, 98, `900 21px ${JP}`, C.ink);
+      txt(k, en ? 'Dec 6, Sat · Open studio' : '12.6 周六 · 研究所开放日', 40, 116, `600 10px ${JP}`, C.sub);
     });
   };
 
   // @element 23
   // 23 半调网点：用点的大小表现图像明暗，底图移动时网点随之变大或缩小。
-  CELLS[22] = (k, w, h, u) => {
+  CELLS[22] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
+    const en = lang === 'en';
     u = snapU(u);
     frame(k, 2);
     const ph = W1 * u;
@@ -1007,15 +1038,16 @@ MotionPrompt.pack('lp3', function () {
       screen(wave, C.blueM, 1.31, 400, -60);
       screen((x, y) => 0.35 * sun(x, y) * wave(x + 30, y - 30), C.blue, 0.79, 300, -50);
       k.restore();
-      txt(k, 'POP', 30, 82, `900 50px ${EN}`, C.ink, 'left', 'alphabetic', '3px');
-      txt(k, 'PRINT', 30, 128, `900 50px ${EN}`, C.ink, 'left', 'alphabetic', '3px');
+      txt(k, en ? 'POP' : '波普', 30, 82, `900 50px ${EN}`, C.ink, 'left', 'alphabetic', '3px');
+      txt(k, en ? 'PRINT' : '印刷', 30, 128, `900 50px ${EN}`, C.ink, 'left', 'alphabetic', '3px');
       k.fillStyle = C.blue; k.beginPath(); k.arc(186, 66, 8, 0, 7); k.fill();
     });
   };
 
   // @element 24
   // 24 CRT 效果：叠加水平扫描线、细竖纹、字符色差与辉光、向下滚动的亮带及四角暗角。
-  CELLS[23] = (k, w, h, u) => {
+  CELLS[23] = (k, w, h, u, lang = DEFAULT_CANVAS_LANG) => {
+    const en = lang === 'en';
     u = snapU(u);
     frame(k, 2);
     const ph = W1 * u;
@@ -1028,15 +1060,15 @@ MotionPrompt.pack('lp3', function () {
       const flick = 0.93 + 0.07 * (0.5 + 0.5 * Math.sin(12 * ph));
       const draw = (dx, col, a) => {
         k.save(); k.globalAlpha = a * flick; k.shadowColor = col; k.shadowBlur = 10;
-        txt(k, 'PLAY', X + SW / 2 + dx, Y + 74, `900 64px ${MONO}`, col, 'center', 'middle', '6px');
-        if (dx === 0) { k.shadowColor = C.blueM; k.shadowBlur = 4; txt(k, 'HI-SCORE 024100', X + SW / 2, Y + 26, `700 11px ${MONO}`, C.blueM, 'center', 'middle', '2px'); }
+        txt(k, en ? 'PLAY' : '开始', X + SW / 2 + dx, Y + 74, `900 64px ${MONO}`, col, 'center', 'middle', '6px');
+        if (dx === 0) { k.shadowColor = C.blueM; k.shadowBlur = 4; txt(k, en ? 'HI-SCORE 024100' : '最高分 024100', X + SW / 2, Y + 26, `700 11px ${MONO}`, C.blueM, 'center', 'middle', '2px'); }
         k.restore();
       };
       k.globalCompositeOperation = 'lighter';
       draw(-1.6, C.blue, 0.9); draw(1.6, C.blueM, 0.8);
       k.globalCompositeOperation = 'source-over';
       draw(0, '#fff', 0.9);
-      if (Math.sin(4 * ph) > -0.2) txt(k, '▶ PRESS START', X + SW / 2, Y + 122, `700 12px ${MONO}`, C.blueL, 'center', 'middle', '2px');
+      if (Math.sin(4 * ph) > -0.2) txt(k, en ? '▶ PRESS START' : '▶ 按开始键', X + SW / 2, Y + 122, `700 12px ${MONO}`, C.blueL, 'center', 'middle', '2px');
       // 模拟显像管三色子像素的竖向条纹。
       const RGB = [rgba(C.blue, 0.1), rgba(C.blueM, 0.06), rgba(C.blueXL, 0.05)];
       for (let x = X; x < X + SW; x += 3) for (let c = 0; c < 3; c++) { k.fillStyle = RGB[c]; k.fillRect(x + c, Y, 1, SH); }

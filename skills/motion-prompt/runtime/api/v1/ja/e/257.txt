@@ -20,7 +20,8 @@
 
 // @element 17
 // 17 液态玻璃：圆角玻璃条在彩色标题上移动，放大并扭曲下方图文。
-CELLS[16] = (k, w, h, u) => {
+CELLS[16] = (k, w, h, u, lang = 'zh-Hans') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 2);
   view(k, () => {
@@ -31,10 +32,10 @@ CELLS[16] = (k, w, h, u) => {
     [[C.blueL, 110 + 40 * Math.sin(W1 * u), 40 + 14 * Math.cos(W1 * u), 62], ['#FFFFFF', 400 + 30 * Math.cos(W1 * u), 140, 70], [C.blueXL, 280, 10 + 12 * Math.sin(2 * W1 * u), 54]]
       .forEach(([col, x, y, r]) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); });
     g.filter = 'none';
-    txt(g, 'LIGHT', 30, 74, `900 46px ${EN}`, '#fff', 'left', 'alphabetic', '2px');
-    txt(g, 'IN MOTION', 30, 112, `900 34px ${EN}`, 'rgba(255,255,255,.92)', 'left', 'alphabetic', '2px');
+    txt(g, en ? 'LIGHT' : '光影', 30, 74, `900 46px ${EN}`, '#fff', 'left', 'alphabetic', '2px');
+    txt(g, en ? 'IN MOTION' : '流转', 30, 112, `900 34px ${EN}`, 'rgba(255,255,255,.92)', 'left', 'alphabetic', '2px');
     g.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 2; i++) { rr(g, 32, 128 + i * 11, i ? 120 : 190, 5, 2.5); g.fill(); }
-    g.fillStyle = '#fff'; rr(g, 380, 22, 100, 26, 13); g.fill(); txt(g, 'JOIN NOW', 430, 35.5, `800 11px ${EN}`, C.blue, 'center', 'middle', '1px');
+    g.fillStyle = '#fff'; rr(g, 380, 22, 100, 26, 13); g.fill(); txt(g, en ? 'JOIN NOW' : '立即加入', 430, 35.5, `800 11px ${EN}`, C.blue, 'center', 'middle', '1px');
     g.restore();
     k.drawImage(bgc, 0, 0, VW, VH);
     // 透镜左右往返，并略微上下移动。

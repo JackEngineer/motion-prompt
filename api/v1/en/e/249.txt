@@ -20,7 +20,8 @@
 
 // @element 09
 // 09 程序坞菜单：光标经过底部图标时，邻近图标放大抬起，并推开周围图标。
-CELLS[8] = (k, w, h, u) => {
+CELLS[8] = (k, w, h, u, lang = 'en') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 1);
   const [cx, cy] = path([[0, 560, 150], [0.5, 470, 136], [2.2, 110, 136], [2.6, 110, 136], [4.2, 470, 136], [4.7, 560, 150]], u);
@@ -28,10 +29,10 @@ CELLS[8] = (k, w, h, u) => {
     const bg = k.createLinearGradient(0, 0, VW, VH); bg.addColorStop(0, C.blueBg); bg.addColorStop(0.55, C.blueXL); bg.addColorStop(1, C.blueL); k.fillStyle = bg; k.fillRect(0, 0, VW, VH);
     k.fillStyle = 'rgba(255,255,255,.55)'; k.beginPath(); k.arc(90, 30, 60, 0, 7); k.fill();
     txt(k, '10:24', 482, 46, `200 30px ${EN}`, C.ink, 'right');
-    txt(k, 'Tuesday, Nov 24', 481, 62, `600 10px ${EN}`, C.sub, 'right');
+    txt(k, en ? 'Tuesday, Nov 24' : '11 月 24 日 星期二', 481, 62, `600 10px ${EN}`, C.sub, 'right');
     // 图标倍率为 1 + 0.85·exp(−(d/46)²)，d 为与光标的水平距离。光标离开后缓慢恢复为 1。
     const N = 7, BASE = 34, GAP = 8, ICONS = [C.blue, C.blueM, C.blue, C.blueM, C.blue, C.blueM, C.blue];
-    const lab = ['主页', '照片', '备忘', '音乐', '地图', '设置', '废纸篓'];
+    const lab = en ? ['Home', 'Photos', 'Notes', 'Music', 'Maps', 'Settings', 'Trash'] : ['主页', '照片', '备忘', '音乐', '地图', '设置', '废纸篓'];
     let in1 = clamp(P(u, 0.35, 0.65)) * (1 - clamp(P(u, 4.15, 4.45)));
     const base0 = (VW - (N * BASE + (N - 1) * GAP)) / 2;
     const sc = [];

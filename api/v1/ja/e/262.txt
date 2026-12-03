@@ -20,7 +20,8 @@
 
 // @element 22
 // 22 地形等高线：用等高线表现山体高度，地形整体缓慢起伏变形。
-CELLS[21] = (k, w, h, u) => {
+CELLS[21] = (k, w, h, u, lang = 'zh-Hans') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 2);
   const ph = W1 * u;
@@ -53,8 +54,8 @@ CELLS[21] = (k, w, h, u) => {
     }
     k.globalAlpha = 1;
     k.save(); k.shadowColor = 'rgba(30,30,33,.12)'; k.shadowBlur = 10; k.shadowOffsetY = 3; k.fillStyle = '#FFFFFF'; rr(k, 24, 44, 196, 84, 12); k.fill(); k.restore();
-    txt(k, 'GEO LAB OPEN DAY', 40, 68, `800 10px ${EN}`, C.blue, 'left', 'alphabetic', '2px');
-    txt(k, '画出地图之外的线', 40, 98, `900 21px ${JP}`, C.ink);
-    txt(k, '12.6 周六 · 研究所开放日', 40, 116, `600 10px ${JP}`, C.sub);
+    txt(k, en ? 'GEO LAB OPEN DAY' : '地理实验室开放日', 40, 68, `800 10px ${EN}`, C.blue, 'left', 'alphabetic', '2px');
+    txt(k, en ? 'Lines beyond the map' : '画出地图之外的线', 40, 98, `900 21px ${JP}`, C.ink);
+    txt(k, en ? 'Dec 6, Sat · Open studio' : '12.6 周六 · 研究所开放日', 40, 116, `600 10px ${JP}`, C.sub);
   });
 };

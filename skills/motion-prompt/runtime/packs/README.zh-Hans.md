@@ -16,6 +16,6 @@
 | 169–192 | `camera2` — 镜头运动与转场（第 2 弹） | 24 | [English](camera2/README.md) · [Español](camera2/README.es.md) · [日本語](camera2/README.ja.md) · [简体中文](camera2/README.zh-Hans.md) · [繁體中文](camera2/README.zh-Hant.md) |
 | 193–216 | `artstyle` — 图像生成常用的画风名称 | 24 | [English](artstyle/README.md) · [Español](artstyle/README.es.md) · [日本語](artstyle/README.ja.md) · [简体中文](artstyle/README.zh-Hans.md) · [繁體中文](artstyle/README.zh-Hant.md) |
 | 217–240 | `diagram` — 资料中常用的图解与图表名称 | 24 | [English](diagram/README.md) · [Español](diagram/README.es.md) · [日本語](diagram/README.ja.md) · [简体中文](diagram/README.zh-Hans.md) · [繁體中文](diagram/README.zh-Hant.md) |
-| 241–264 | `lp3` — 落地页与网页效果（第 3 弹） | 24 | [English](lp3/README.md) · [Español](lp3/README.es.md) · [日本語](lp3/README.ja.md) · [简体中文](lp3/README.zh-Hans.md) · [繁體中文](lp3/README.zh-Hant.md) |
+| 241–264 | `lp3` — 网页效果第三辑 | 24 | [English](lp3/README.md) · [Español](lp3/README.es.md) · [日本語](lp3/README.ja.md) · [简体中文](lp3/README.zh-Hans.md) · [繁體中文](lp3/README.zh-Hant.md) |
 
 为你的领域新增素材包，或为现有素材包增加语言版本，请参阅[贡献指南](../CONTRIBUTING.zh-Hans.md)。

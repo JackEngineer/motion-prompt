@@ -1,15 +1,15 @@
 // Motion Prompt #249 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#249
 //
 // Dock 放大效果 / 英文名：Dock magnification
-// 素材包：lp3 (落地页与网页效果（第 3 弹）) · 元素 09 · 类别：指针交互
+// 素材包：lp3 (网页效果第三辑) · 元素 09 · 类别：指针交互
 // 示例内容：光标扫过底部的七个图标时，最近的图标会放大并向上升起，底座也随之伸展。最大的图标会显示名称。
 // 动效规格：
-//   - 显示区域为 511 × 170：七个 34 × 34 的图标（圆角半径 24%），间距 8 px，置于半透明白色底座上。单次循环 4.7 秒（每个 9.4 秒的素材包周期循环两次）。
-//   - 光标：0–0.5 秒从右侧进入，0.5–2.2 秒 x = 470 → 110，2.6–4.2 秒 110 → 470，4.2–4.7 秒移出（cubic ease-in-out）。
+//   - 显示区域为 511 × 170：七个 34 × 34 的图标（圆角半径 24%），间距 8 px，置于半透明白色底座上。每次循环 4.7 秒，在素材包的 9.4 秒周期内播放两次。
+//   - 光标：0–0.5 秒从右侧进入，0.5–2.2 秒 x = 470 → 110，2.6–4.2 秒 110 → 470，4.2–4.7 秒移出（三次缓入缓出（cubic ease-in-out））。
 //   - 缩放比例 = 1 + 0.85·exp(−(d/46)²) × in，其中 d 是图标静止时的中心到光标的水平距离，in 在 0.35–0.65 秒从 0→1，在 4.15–4.45 秒从 1→0。
 //   - 根据图标的新尺寸重新布局，因此相邻图标散开、底座变宽；图标底部保持对齐，并向上放大。
 //   - 图标放大超过 1.55 倍时，其上方显示带名称的深色标签。
-// 适用场景：适合应用或页面分区的链接栏，让光标扫过时更有趣。
+// 适用场景：适合应用快捷入口和页面导航栏，通过图标放大突出光标所在位置。
 // 标签：程序坞、放大、macOS、悬停、菜单、图标
 // 尺寸：539x208 px · 循环时长：9.4 秒
 // 依赖：共用辅助代码 lp3 -> ../../kit/lp3.js
@@ -21,7 +21,8 @@
 
 // @element 09
 // 09 程序坞菜单：光标经过底部图标时，邻近图标放大抬起，并推开周围图标。
-CELLS[8] = (k, w, h, u) => {
+CELLS[8] = (k, w, h, u, lang = 'zh-Hans') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 1);
   const [cx, cy] = path([[0, 560, 150], [0.5, 470, 136], [2.2, 110, 136], [2.6, 110, 136], [4.2, 470, 136], [4.7, 560, 150]], u);
@@ -29,10 +30,10 @@ CELLS[8] = (k, w, h, u) => {
     const bg = k.createLinearGradient(0, 0, VW, VH); bg.addColorStop(0, C.blueBg); bg.addColorStop(0.55, C.blueXL); bg.addColorStop(1, C.blueL); k.fillStyle = bg; k.fillRect(0, 0, VW, VH);
     k.fillStyle = 'rgba(255,255,255,.55)'; k.beginPath(); k.arc(90, 30, 60, 0, 7); k.fill();
     txt(k, '10:24', 482, 46, `200 30px ${EN}`, C.ink, 'right');
-    txt(k, 'Tuesday, Nov 24', 481, 62, `600 10px ${EN}`, C.sub, 'right');
+    txt(k, en ? 'Tuesday, Nov 24' : '11 月 24 日 星期二', 481, 62, `600 10px ${EN}`, C.sub, 'right');
     // 图标倍率为 1 + 0.85·exp(−(d/46)²)，d 为与光标的水平距离。光标离开后缓慢恢复为 1。
     const N = 7, BASE = 34, GAP = 8, ICONS = [C.blue, C.blueM, C.blue, C.blueM, C.blue, C.blueM, C.blue];
-    const lab = ['主页', '照片', '备忘', '音乐', '地图', '设置', '废纸篓'];
+    const lab = en ? ['Home', 'Photos', 'Notes', 'Music', 'Maps', 'Settings', 'Trash'] : ['主页', '照片', '备忘', '音乐', '地图', '设置', '废纸篓'];
     let in1 = clamp(P(u, 0.35, 0.65)) * (1 - clamp(P(u, 4.15, 4.45)));
     const base0 = (VW - (N * BASE + (N - 1) * GAP)) / 2;
     const sc = [];

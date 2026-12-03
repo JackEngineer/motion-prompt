@@ -20,7 +20,8 @@
 
 // @element 02
 // 02 序列帧动画：按滚动量逐帧切换商品图，让易拉罐呈现旋转效果。
-CELLS[1] = (k, w, h, u) => {
+CELLS[1] = (k, w, h, u, lang = 'zh-Hans') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 0);
   const s = steps([[0.3, 0], [2.3, 1], [2.9, 1], [4.4, 0]], u);       // 归一化滚动量，范围为 0～1。
@@ -28,13 +29,14 @@ CELLS[1] = (k, w, h, u) => {
   const ang = f / N * TAU;
   view(k, () => {
     k.fillStyle = C.soft; k.fillRect(0, 0, VW, VH);
-    txt(k, 'NEW FLAVOR', 32, 50, `800 11px ${EN}`, C.blue, 'left', 'alphabetic', '2px');
-    txt(k, '柠檬汽水', 32, 80, `800 22px ${JP}`, C.ink);
+    txt(k, en ? 'NEW FLAVOR' : '全新口味', 32, 50, `800 11px ${EN}`, C.blue, 'left', 'alphabetic', '2px');
+    txt(k, en ? 'Lemon soda' : '柠檬汽水', 32, 80, `800 22px ${JP}`, C.ink);
     bars(k, 32, 96, 150, 3);
     // 进度与帧编号。
     k.fillStyle = C.faint; rr(k, 32, 136, 150, 5, 2.5); k.fill();
     k.fillStyle = C.blue; rr(k, 32, 136, 150 * (f + 1) / N, 5, 2.5); k.fill();
-    txt(k, `frame ${String(f + 1).padStart(3, '0')} / ${N}`, 32, 158, `600 10px ${MONO}`, C.sub);
+    const counter = `${String(f + 1).padStart(3, '0')} / ${N}`;
+    txt(k, en ? `frame ${counter}` : `第 ${counter} 帧`, 32, 158, `600 10px ${MONO}`, C.sub);
     // 商品展示台。
     const X = 330, Y = 86;
     const st = k.createRadialGradient(X, Y + 10, 10, X, Y + 10, 130); st.addColorStop(0, C.blueBg); st.addColorStop(1, rgba(C.blueBg, 0)); k.fillStyle = st; k.fillRect(200, 0, 311, VH);
@@ -53,9 +55,9 @@ CELLS[1] = (k, w, h, u) => {
     }
     k.fillStyle = C.blue; k.fillRect(X - R, Y - 18, R * 2, 36);
     const lc = Math.cos(ang);
-    if (lc > 0.05) { const lx = X + R * Math.sin(ang); k.save(); k.translate(lx, Y); k.scale(lc, 1); txt(k, 'LEMON', 0, 1, `900 15px ${EN}`, '#fff', 'center', 'middle', '1px'); k.restore(); }
+    if (lc > 0.05) { const lx = X + R * Math.sin(ang); k.save(); k.translate(lx, Y); k.scale(lc, 1); txt(k, en ? 'LEMON' : '柠檬', 0, 1, `900 15px ${EN}`, '#fff', 'center', 'middle', '1px'); k.restore(); }
     const bc = Math.cos(ang + Math.PI);
-    if (bc > 0.05) { const bx = X + R * Math.sin(ang + Math.PI); k.save(); k.translate(bx, Y); k.scale(bc, 1); txt(k, 'SODA', 0, 1, `900 15px ${EN}`, C.blueL, 'center', 'middle', '1px'); k.restore(); }
+    if (bc > 0.05) { const bx = X + R * Math.sin(ang + Math.PI); k.save(); k.translate(bx, Y); k.scale(bc, 1); txt(k, en ? 'SODA' : '汽水', 0, 1, `900 15px ${EN}`, C.blueL, 'center', 'middle', '1px'); k.restore(); }
     // 立体阴影。
     const sh = k.createLinearGradient(X - R, 0, X + R, 0); sh.addColorStop(0, 'rgba(30,30,33,.28)'); sh.addColorStop(0.35, 'rgba(255,255,255,.28)'); sh.addColorStop(0.55, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(30,30,33,.3)');
     k.fillStyle = sh; k.fillRect(X - R, H0 - 8, R * 2, H1 - H0 + 16); k.restore();

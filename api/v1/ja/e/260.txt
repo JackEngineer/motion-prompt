@@ -20,7 +20,8 @@
 
 // @element 20
 // 20 焦散：水底的光网随波纹流动，上方叠加泳池标题和泳圈。
-CELLS[19] = (k, w, h, u) => {
+CELLS[19] = (k, w, h, u, lang = 'zh-Hans') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 2);
   const ph = W1 * u;
@@ -47,8 +48,8 @@ CELLS[19] = (k, w, h, u) => {
     k.fillStyle = 'rgba(255,255,255,.35)'; k.beginPath(); k.ellipse(-14, -22, 12, 5, -0.6, 0, 7); k.fill();
     k.restore();
     k.save(); k.shadowColor = 'rgba(30,30,33,.3)'; k.shadowBlur = 8;
-    txt(k, 'POOL DAYS', 30, 58, `800 11px ${EN}`, 'rgba(255,255,255,.9)', 'left', 'alphabetic', '3px');
-    txt(k, '夏日，潜入水底。', 28, 96, `900 28px ${JP}`, '#fff'); k.restore();
-    k.fillStyle = '#fff'; rr(k, 30, 116, 96, 26, 13); k.fill(); txt(k, '立即预约', 78, 129.5, `800 11px ${JP}`, C.blue, 'center', 'middle');
+    txt(k, en ? 'POOL DAYS' : '泳池时光', 30, 58, `800 11px ${EN}`, 'rgba(255,255,255,.9)', 'left', 'alphabetic', '3px');
+    txt(k, en ? 'Dive into summer.' : '夏日，潜入水底。', 28, 96, `900 28px ${JP}`, '#fff'); k.restore();
+    k.fillStyle = '#fff'; rr(k, 30, 116, 96, 26, 13); k.fill(); txt(k, en ? 'Book now' : '立即预约', 78, 129.5, `800 11px ${JP}`, C.blue, 'center', 'middle');
   });
 };

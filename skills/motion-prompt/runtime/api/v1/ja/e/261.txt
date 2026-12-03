@@ -20,7 +20,8 @@
 
 // @element 21
 // 21 叶影斑驳：墙面光带内的模糊叶影缓慢摇动，受光位置略亮且偏暖。
-CELLS[20] = (k, w, h, u) => {
+CELLS[20] = (k, w, h, u, lang = 'zh-Hans') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 2);
   view(k, () => {
@@ -46,10 +47,10 @@ CELLS[20] = (k, w, h, u) => {
     g.filter = 'none'; g.restore();
     k.save(); k.globalAlpha = 0.3; k.drawImage(c, 0, 0, VW, VH); k.restore();
     // 页面内容。
-    txt(k, 'MORNING CERAMICS', 30, 50, `800 10px ${EN}`, C.blue, 'left', 'alphabetic', '3px');
-    txt(k, '盛满阳光的器皿', 28, 86, `900 26px ${JP}`, C.ink);
+    txt(k, en ? 'MORNING CERAMICS' : '晨光陶艺', 30, 50, `800 10px ${EN}`, C.blue, 'left', 'alphabetic', '3px');
+    txt(k, en ? 'Vessels for sunlight' : '盛满阳光的器皿', 28, 86, `900 26px ${JP}`, C.ink);
     bars(k, 30, 100, 160, 2, 'rgba(30,30,33,.15)');
-    k.fillStyle = C.ink; rr(k, 30, 126, 92, 26, 13); k.fill(); txt(k, 'SHOP', 76, 139.5, `800 11px ${EN}`, '#fff', 'center', 'middle', '2px');
+    k.fillStyle = C.ink; rr(k, 30, 126, 92, 26, 13); k.fill(); txt(k, en ? 'SHOP' : '选购', 76, 139.5, `800 11px ${EN}`, '#fff', 'center', 'middle', '2px');
     // 花瓶。
     k.fillStyle = 'rgba(30,30,33,.12)'; k.beginPath(); k.ellipse(330, 156, 40, 7, 0, 0, 7); k.fill();
     k.fillStyle = C.blueM; k.beginPath(); k.moveTo(312, 70); k.bezierCurveTo(292, 110, 296, 156, 330, 156); k.bezierCurveTo(364, 156, 368, 110, 348, 70); k.closePath(); k.fill();

@@ -20,7 +20,8 @@
 
 // @element 10
 // 10 全息卡片：卡片随光标倾斜，彩虹箔面和反光追随光标移动。
-CELLS[9] = (k, w, h, u) => {
+CELLS[9] = (k, w, h, u, lang = 'en') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 1);
   const cx = 255 + 112 * Math.sin(W1 * u), cy = 86 + 40 * Math.sin(2 * W1 * u);     // 光标沿八字路径移动。
@@ -46,9 +47,9 @@ CELLS[9] = (k, w, h, u) => {
     g.save(); g.translate(CWd / 2, 52); g.fillStyle = C.blueL; g.beginPath();
     for (let i = 0; i < 10; i++) { const r = i % 2 ? 13 : 30, a = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
     g.closePath(); g.fill(); g.fillStyle = C.ink; [-7, 7].forEach(ex => { g.beginPath(); g.arc(ex, 0, 2.6, 0, 7); g.fill(); }); g.restore();
-    g.fillStyle = C.blue; rr(g, 10, 10, 44, 15, 7.5); g.fill(); txt(g, '★ RARE', 32, 18, `800 8.5px ${EN}`, '#fff', 'center', 'middle');
-    txt(g, 'No.241', 12, CHd - 12, `700 9px ${MONO}`, 'rgba(255,255,255,.85)');
-    txt(g, 'STARLING', CWd - 12, CHd - 12, `800 11px ${EN}`, '#fff', 'right', 'alphabetic', '1.5px');
+    g.fillStyle = C.blue; rr(g, 10, 10, 44, 15, 7.5); g.fill(); txt(g, en ? '★ RARE' : '★ 稀有', 32, 18, `800 8.5px ${EN}`, '#fff', 'center', 'middle');
+    txt(g, en ? 'No.241' : '编号 241', 12, CHd - 12, `700 9px ${MONO}`, 'rgba(255,255,255,.85)');
+    txt(g, en ? 'STARLING' : '星灵', CWd - 12, CHd - 12, `800 11px ${EN}`, '#fff', 'right', 'alphabetic', '1.5px');
     // 光标所在侧的白色反光。
     const gx = CWd / 2 + nx * 70, gy = CHd / 2 + ny * 40;
     const gl = g.createRadialGradient(gx, gy, 2, gx, gy, 90); gl.addColorStop(0, 'rgba(255,255,255,.55)'); gl.addColorStop(1, 'rgba(255,255,255,0)');

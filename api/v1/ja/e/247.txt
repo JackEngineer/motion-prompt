@@ -20,11 +20,12 @@
 
 // @element 07
 // 07 封面流：中央封面正对观众，两侧封面倾斜叠放；切换时下一张转到正面，地面显示倒影。
-CELLS[6] = (k, w, h, u) => {
+CELLS[6] = (k, w, h, u, lang = 'zh-Hans') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 0);
   const p = steps([[0.25, 0], [0.75, 1], [1.05, 1], [1.55, 2], [1.85, 2], [2.35, 3], [3.0, 3], [4.3, 0]], u);   // 正面封面编号，范围为 0～3。
-  const NAMES = ['Sunset Club', 'Lemon Tree', 'Mint Night', 'Pink Noise', 'Blue Hour', 'Deep Sea'];
+  const NAMES = en ? ['Sunset Club', 'Lemon Tree', 'Mint Night', 'Pink Noise', 'Blue Hour', 'Deep Sea'] : ['日落俱乐部', '柠檬树', '薄荷之夜', '粉红噪声', '蓝色时刻', '深海'];
   view(k, () => {
     const bg = k.createLinearGradient(0, 0, 0, VH); bg.addColorStop(0, '#FFFFFF'); bg.addColorStop(1, C.desk); k.fillStyle = bg; k.fillRect(0, 0, VW, VH);
     const CX = 255, CY = 70, S = 88;
@@ -53,7 +54,7 @@ CELLS[6] = (k, w, h, u) => {
     // 显示当前正面封面的曲名。
     const near = Math.round(p), la = clamp(1 - Math.abs(p - near) * 3);
     txt(k, NAMES[mod(near, 6)], CX, 140, `800 13px ${EN}`, rgba(C.ink, la), 'center');
-    txt(k, 'LP3 Records', CX, 156, `500 10px ${EN}`, rgba(C.sub, la), 'center');
+    txt(k, en ? 'LP3 Records' : '第三辑唱片', CX, 156, `500 10px ${EN}`, rgba(C.sub, la), 'center');
     // 切换位置指示点。
     k.fillStyle = C.faint; rr(k, 150, 162, 210, 4, 2); k.fill();
     k.fillStyle = C.blue; rr(k, 150 + 210 * p / 5, 160, 36, 8, 4); k.fill();

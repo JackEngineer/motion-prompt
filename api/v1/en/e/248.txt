@@ -20,7 +20,7 @@
 
 // @element 08
 // 08 无限画布：拖动连续铺满作品的画布，可向任意方向浏览而不触及边缘。
-CELLS[7] = (k, w, h, u) => {
+CELLS[7] = (k, w, h, u, lang = 'en') => {
   u = snapU(u);
   frame(k, 0);
   // 每个周期拖动两次，先向左上，再向左；横向前进六张、纵向前进两行。瓷砖按 6×2 重复，因此无接缝。
@@ -47,6 +47,6 @@ CELLS[7] = (k, w, h, u) => {
     grabber(k, gx, gy, on);
     // 右上角提示。
     k.fillStyle = 'rgba(30,30,33,.82)'; rr(k, 392, 10, 106, 20, 10); k.fill();
-    txt(k, 'DRAG TO EXPLORE', 445, 20.5, `700 8.5px ${EN}`, '#fff', 'center', 'middle', '1px');
+    txt(k, lang === 'en' ? 'DRAG TO EXPLORE' : '拖动浏览', 445, 20.5, `700 8.5px ${EN}`, '#fff', 'center', 'middle', '1px');
   });
 };

@@ -20,7 +20,8 @@
 
 // @element 06
 // 06 页脚揭示：页脚固定在正文下方，滚动到底部时正文向上移开，露出页脚。
-CELLS[5] = (k, w, h, u) => {
+CELLS[5] = (k, w, h, u, lang = 'zh-Hans') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 0);
   const y = steps([[0.35, 0], [2.0, 130], [3.0, 130], [4.35, 0]], u);   // 滚动 130 像素时完全露出页脚。
@@ -30,9 +31,10 @@ CELLS[5] = (k, w, h, u) => {
     const FY = VH - 130;
     k.fillStyle = C.blue; k.fillRect(0, FY, VW, 130);
     const fy = FY + 26 * (1 - q);
-    txt(k, "Let's make", 28, fy + 48, `900 28px ${EN}`, '#fff');
-    txt(k, 'something.', 28, fy + 80, `900 28px ${EN}`, C.blueL);
-    [['Work', 'About'], ['Blog', 'Contact']].forEach((col, i) => col.forEach((s, j) => txt(k, s, 290 + i * 80, fy + 44 + j * 22, `600 12px ${EN}`, 'rgba(255,255,255,.85)')));
+    txt(k, en ? 'Let\'s make' : '我们一起', 28, fy + 48, `900 28px ${EN}`, '#fff');
+    txt(k, en ? 'something.' : '做点新东西。', 28, fy + 80, `900 28px ${EN}`, C.blueL);
+    const links = en ? [['Work', 'About'], ['Blog', 'Contact']] : [['作品', '关于我们'], ['日志', '联系']];
+    links.forEach((col, i) => col.forEach((s, j) => txt(k, s, 290 + i * 80, fy + 44 + j * 22, `600 12px ${EN}`, 'rgba(255,255,255,.85)')));
     k.fillStyle = '#FFFFFF'; k.beginPath(); k.arc(462, fy + 66, 16, 0, 7); k.fill();
     k.strokeStyle = C.blue; k.lineWidth = 2.2; k.beginPath(); k.moveTo(456, fy + 66); k.lineTo(468, fy + 66); k.moveTo(463, fy + 61); k.lineTo(468, fy + 66); k.lineTo(463, fy + 71); k.stroke();
     // 正文覆盖在页脚上方，随滚动向上移动。
@@ -40,7 +42,7 @@ CELLS[5] = (k, w, h, u) => {
     k.shadowColor = `rgba(30,30,33,${0.35 * Math.min(1, q * 4)})`; k.shadowBlur = 18; k.shadowOffsetY = 6;
     k.fillStyle = '#fff'; rr(k, 0, -10, VW, VH + 10, [0, 0, 14 * Math.min(1, q * 3), 14 * Math.min(1, q * 3)]); k.fill();
     k.shadowColor = 'transparent';
-    txt(k, 'WORKS', 28, 40, `800 11px ${EN}`, C.blue, 'left', 'alphabetic', '2px');
+    txt(k, en ? 'WORKS' : '精选作品', 28, 40, `800 11px ${EN}`, C.blue, 'left', 'alphabetic', '2px');
     for (let i = 0; i < 3; i++) { art(k, 28 + i * 156, 54, 142, 78, i + 1, 8); bars(k, 28 + i * 156, 142, 110, 2); }
     k.restore();
     sbar(k, q, 0.55);

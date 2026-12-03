@@ -20,12 +20,15 @@
 
 // @element 15
 // 15 翻页字符：字符板沿中线翻转，经过若干过渡字符后停到目标字符；各列从左至右依次延迟。
-CELLS[14] = (k, w, h, u) => {
+CELLS[14] = (k, w, h, u, lang = 'en') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 1);
-  const WORDS = ['TOKYO 09:30', 'PARIS 11:05', 'SEOUL 13:40'];
+  const cities = en ? ['TOKYO', 'PARIS', 'SEOUL'] : ['东京', '巴黎', '首尔'];
+  const times = ['09:30', '11:05', '13:40'];
+  const WORDS = cities.map((city, i) => city.padEnd(5) + ' ' + times[i]);
   const START = [0.5, 2.0, 3.5];                                        // 0→1、1→2、2→0 三次切换的开始时间。
-  const CH = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:';
+  const CH = en ? ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:' : ' 东京巴黎首尔0123456789:';
   const FL = 0.09, STAG = 0.045;                                        // 每次翻页 0.09 秒，相邻字符延迟 0.045 秒。
   // 返回第 i 个字符在时间 u 的 [当前字符, 下一字符, 翻页进度]。
   const state = i => {
@@ -43,8 +46,8 @@ CELLS[14] = (k, w, h, u) => {
   view(k, () => {
     k.fillStyle = C.blueBg; k.fillRect(0, 0, VW, VH);
     k.fillStyle = C.ink; rr(k, 24, 30, 463, 110, 14); k.fill();
-    txt(k, 'DEPARTURES', 44, 52, `800 10px ${EN}`, C.blue, 'left', 'middle', '3px');
-    txt(k, '出发', 467, 52, `800 11px ${JP}`, 'rgba(255,255,255,.7)', 'right', 'middle');
+    txt(k, en ? 'DEPARTURES' : '发车时刻', 44, 52, `800 10px ${EN}`, C.blue, 'left', 'middle', '3px');
+    txt(k, en ? 'Local time' : '当地时间', 467, 52, `800 11px ${JP}`, 'rgba(255,255,255,.7)', 'right', 'middle');
     const N = 11, FW = 34, FH = 54, G = 4, x0 = (VW - (N * FW + (N - 1) * G)) / 2, y0 = 66, mid = y0 + FH / 2;
     const glyph = (c, x, i) => txt(k, c, x + FW / 2, mid + 1.5, `800 30px ${MONO}`, i >= 6 ? C.blueL : '#fff', 'center', 'middle');
     const half = (c, x, i, top, sy = 1) => {       // 上半片或下半片，通过 sy 围绕中线缩放。

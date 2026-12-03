@@ -270,7 +270,7 @@
     ctx.clearRect(0, 0, w * scale, hgt * scale);
     ctx.save();
     if (scale !== 1) ctx.scale(scale, scale);
-    try { cell(ctx, w, hgt, u); } catch (e) { ctx.restore(); return false; }
+    try { cell(ctx, w, hgt, u, state.lang); } catch (e) { ctx.restore(); return false; }
     ctx.restore();
     return true;
   }

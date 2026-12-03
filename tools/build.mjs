@@ -362,7 +362,8 @@ function elementTxt(el, lang) {
     t.sig,
     t.code,
   ].map(l => (l ? `// ${l}` : '//'));
-  return head.join('\n') + '\n\n' + codeById[el.id] + '\n';
+  const code = codeById[el.id].replace(/\bDEFAULT_CANVAS_LANG\b/g, `'${lang === 'en' ? 'en' : 'zh-Hans'}'`);
+  return head.join('\n') + '\n\n' + code + '\n';
 }
 
 function kitJs(p) {

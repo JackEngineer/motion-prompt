@@ -20,7 +20,8 @@
 
 // @element 16
 // 16 FLIP 动画：筛选时不匹配的卡片缩小消失，其余卡片从旧位置平滑移动到新位置。
-CELLS[15] = (k, w, h, u) => {
+CELLS[15] = (k, w, h, u, lang = 'zh-Hans') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 1);
   const TYPE = [0, 1, 0, 1, 1, 0, 0, 1], V = [1, 0, 4, 2, 3, 1, 4, 5];   // 0 为照片（山形），1 为插画（圆与条纹）。
@@ -34,12 +35,12 @@ CELLS[15] = (k, w, h, u) => {
   const sel = u >= 0.6 && u < 2.6 ? 1 : 0;
   view(k, () => {
     k.fillStyle = '#fff'; k.fillRect(0, 0, VW, VH);
-    ['全部', '照片', '插画'].forEach((s, i) => {
+    (en ? ['All', 'Photos', 'Art'] : ['全部', '照片', '插画']).forEach((s, i) => {
       const x = 24 + i * 72, on = i === (sel ? 1 : 0);
       k.fillStyle = on ? C.ink : C.soft; rr(k, x, 12, 64, 22, 11); k.fill();
       txt(k, s, x + 32, 23.5, `700 10.5px ${JP}`, on ? '#fff' : C.ink, 'center', 'middle');
     });
-    txt(k, `${sel ? 4 : 8} 项`, 487, 23.5, `600 10px ${JP}`, C.sub, 'right', 'middle');
+    txt(k, `${sel ? 4 : 8} ${en ? 'items' : '项'}`, 487, 23.5, `600 10px ${JP}`, C.sub, 'right', 'middle');
     for (let i = 0; i < 8; i++) {
       const [x0, y0] = slot(i);
       if (TYPE[i] === 1) {

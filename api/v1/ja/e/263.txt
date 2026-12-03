@@ -20,7 +20,8 @@
 
 // @element 23
 // 23 半调网点：用点的大小表现图像明暗，底图移动时网点随之变大或缩小。
-CELLS[22] = (k, w, h, u) => {
+CELLS[22] = (k, w, h, u, lang = 'zh-Hans') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 2);
   const ph = W1 * u;
@@ -47,8 +48,8 @@ CELLS[22] = (k, w, h, u) => {
     screen(wave, C.blueM, 1.31, 400, -60);
     screen((x, y) => 0.35 * sun(x, y) * wave(x + 30, y - 30), C.blue, 0.79, 300, -50);
     k.restore();
-    txt(k, 'POP', 30, 82, `900 50px ${EN}`, C.ink, 'left', 'alphabetic', '3px');
-    txt(k, 'PRINT', 30, 128, `900 50px ${EN}`, C.ink, 'left', 'alphabetic', '3px');
+    txt(k, en ? 'POP' : '波普', 30, 82, `900 50px ${EN}`, C.ink, 'left', 'alphabetic', '3px');
+    txt(k, en ? 'PRINT' : '印刷', 30, 128, `900 50px ${EN}`, C.ink, 'left', 'alphabetic', '3px');
     k.fillStyle = C.blue; k.beginPath(); k.arc(186, 66, 8, 0, 7); k.fill();
   });
 };

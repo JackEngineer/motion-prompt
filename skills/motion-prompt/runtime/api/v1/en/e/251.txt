@@ -20,15 +20,16 @@
 
 // @element 11
 // 11 图片轨迹：光标经过之处依次留下图片，旧图片逐渐缩小消失。
-CELLS[10] = (k, w, h, u) => {
+CELLS[10] = (k, w, h, u, lang = 'en') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 1);
   const pos = t => [255 + 185 * Math.sin(W1 * t), 88 + 46 * Math.sin(2 * W1 * t + 0.6)];   // 光标的八字轨迹。
   const DT = CYC / 40, LIFE = 0.85;                                     // 每 0.1175 秒生成一张，0.85 秒后消失。
   view(k, () => {
     k.fillStyle = C.blueBg; k.fillRect(0, 0, VW, VH);
-    txt(k, 'PORTFOLIO', VW / 2, 98, `900 54px ${EN}`, rgba(C.ink, 0.92), 'center', 'alphabetic', '4px');
-    txt(k, 'Photo / Art / Motion — 2026', VW / 2, 124, `600 11px ${EN}`, C.sub, 'center');
+    txt(k, en ? 'PORTFOLIO' : '作品集', VW / 2, 98, `900 54px ${EN}`, rgba(C.ink, 0.92), 'center', 'alphabetic', '4px');
+    txt(k, en ? 'Photo / Art / Motion — 2026' : '摄影 / 艺术 / 动态设计 · 2026', VW / 2, 124, `600 11px ${EN}`, C.sub, 'center');
     const n0 = Math.floor(u / DT);
     for (let j = Math.ceil(LIFE / DT); j >= 0; j--) {
       const n = n0 - j, t0 = n * DT, age = u - t0;

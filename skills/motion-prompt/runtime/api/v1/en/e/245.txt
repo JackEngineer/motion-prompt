@@ -20,7 +20,8 @@
 
 // @element 05
 // 05 收缩页眉：满宽页眉随滚动收缩成悬浮的胶囊形导航，返回顶部时展开。
-CELLS[4] = (k, w, h, u) => {
+CELLS[4] = (k, w, h, u, lang = 'en') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 0);
   const y = steps([[0.4, 0], [1.9, 150], [2.9, 150], [4.3, 0]], u);     // 滚动量。
@@ -29,8 +30,8 @@ CELLS[4] = (k, w, h, u) => {
     // 页面内容。
     k.save(); k.translate(0, -y);
     art(k, 0, 0, VW, 150, 0, 0);
-    txt(k, 'SUMMER', 30, 98, `900 38px ${EN}`, '#fff', 'left', 'alphabetic', '2px');
-    txt(k, 'COLLECTION', 32, 120, `800 14px ${EN}`, 'rgba(255,255,255,.85)', 'left', 'alphabetic', '3px');
+    txt(k, en ? 'SUMMER' : '夏日', 30, 98, `900 38px ${EN}`, '#fff', 'left', 'alphabetic', '2px');
+    txt(k, en ? 'COLLECTION' : '系列', 32, 120, `800 14px ${EN}`, 'rgba(255,255,255,.85)', 'left', 'alphabetic', '3px');
     for (let i = 0; i < 4; i++) { art(k, 24 + i * 120, 170, 106, 84, i + 2, 8); bars(k, 24 + i * 120, 262, 90, 2); }
     art(k, 24, 300, 466, 70, 4, 8);
     k.restore();
@@ -40,12 +41,12 @@ CELLS[4] = (k, w, h, u) => {
     k.fillStyle = mix('#FFFFFF', C.ink, q * 0.92); rr(k, hx, hy, hw, hh, r); k.fill(); k.restore();
     const ink = mix(C.ink, '#FFFFFF', q), cy = hy + hh / 2;
     k.fillStyle = C.blue; k.beginPath(); k.arc(hx + lerp(22, 20, q), cy, lerp(7, 6, q), 0, 7); k.fill();
-    txt(k, 'PALETTE', hx + lerp(34, 31, q), cy + 0.5, `800 ${lerp(13, 11, q)}px ${EN}`, ink, 'left', 'middle', '1px');
-    const nav = ['Shop', 'Story', 'Blog'];
+    txt(k, en ? 'PALETTE' : '调色盘', hx + lerp(34, 31, q), cy + 0.5, `800 ${lerp(13, 11, q)}px ${EN}`, ink, 'left', 'middle', '1px');
+    const nav = en ? ['Shop', 'Story', 'Blog'] : ['商店', '故事', '日志'];
     nav.forEach((s, i) => txt(k, s, hx + hw - lerp(232, 168, q) + i * lerp(56, 40, q), cy + 0.5, `600 ${lerp(12, 10.5, q)}px ${EN}`, ink, 'left', 'middle'));
     const bw = lerp(82, 30, q), bh = lerp(28, 24, q);
     k.fillStyle = C.blue; rr(k, hx + hw - bw - lerp(14, 6, q), cy - bh / 2, bw, bh, bh / 2); k.fill();
-    k.globalAlpha = 1 - q; txt(k, '购物车', hx + hw - bw / 2 - lerp(14, 6, q), cy + 0.5, `700 11px ${JP}`, '#fff', 'center', 'middle'); k.globalAlpha = 1;
+    k.globalAlpha = 1 - q; txt(k, en ? 'Cart' : '购物车', hx + hw - bw / 2 - lerp(14, 6, q), cy + 0.5, `700 11px ${JP}`, '#fff', 'center', 'middle'); k.globalAlpha = 1;
     if (q > 0) { k.globalAlpha = q; k.strokeStyle = '#fff'; k.lineWidth = 1.8; const bx = hx + hw - bw / 2 - 6, by = cy; k.beginPath(); k.moveTo(bx - 6, by - 4); k.lineTo(bx - 4, by + 4); k.lineTo(bx + 5, by + 4); k.lineTo(bx + 6, by - 2); k.lineTo(bx - 5, by - 2); k.stroke(); k.globalAlpha = 1; }
     sbar(k, y / 150, 0.45);
   });

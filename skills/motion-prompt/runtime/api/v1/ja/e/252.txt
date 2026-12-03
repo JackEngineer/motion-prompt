@@ -20,7 +20,7 @@
 
 // @element 12
 // 12 流体模拟：光标路径生成彩色烟雾，烟雾旋转扩散并逐渐变淡。
-CELLS[11] = (k, w, h, u) => {
+CELLS[11] = (k, w, h, u, lang = 'zh-Hans') => {
   u = snapU(u);
   frame(k, 1);
   const pos = t => [255 + 170 * Math.sin(W1 * t), 86 + 48 * Math.sin(2 * W1 * t)];   // 光标沿八字路径移动。
@@ -50,7 +50,7 @@ CELLS[11] = (k, w, h, u) => {
       const q = Math.min(1, sw * 1.6);                                  // 烟雾浓度；颜色由重叠粒子的加权平均决定。
       return `rgb(${lerp(bg[0], r / sw, q) | 0},${lerp(bg[1], g / sw, q) | 0},${lerp(bg[2], b / sw, q) | 0})`;
     });
-    txt(k, 'Touch the color.', 30, 150, `800 15px ${EN}`, C.ink);
+    txt(k, lang === 'en' ? 'Touch the color.' : '滑动，让色彩流动。', 30, 150, `800 15px ${EN}`, C.ink);
     const [cx, cy] = pos(u); cursor(k, cx, cy, 0, C.ink);
   });
 };

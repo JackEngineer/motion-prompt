@@ -20,7 +20,8 @@
 
 // @element 19
 // 19 液态金属：文字与球体内的反射持续流动，呈现熔融金属质感。
-CELLS[18] = (k, w, h, u) => {
+CELLS[18] = (k, w, h, u, lang = 'zh-Hans') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 2);
   // 金属色阶依次为黑、蓝、浅蓝、白、中蓝、白、极浅蓝、蓝、黑。
@@ -38,7 +39,7 @@ CELLS[18] = (k, w, h, u) => {
     });
     // 把文字与球体合并成遮罩，再裁切金属纹理。
     const [mc, mg] = layer(k, 'metal-m', VW, VH);
-    txt(mg, 'FLOW', 30, 112, `900 84px ${EN}`, '#000', 'left', 'alphabetic', '2px');
+    txt(mg, en ? 'FLOW' : '流动', 30, 112, `900 84px ${EN}`, '#000', 'left', 'alphabetic', '2px');
     mg.beginPath(); mg.arc(414, 80, 52, 0, 7); mg.fill(); mg.restore();
     g.globalCompositeOperation = 'destination-in'; g.drawImage(mc, 0, 0, VW, VH);
     g.globalCompositeOperation = 'source-over';
@@ -47,7 +48,7 @@ CELLS[18] = (k, w, h, u) => {
     g.fillStyle = sg; g.beginPath(); g.arc(414, 80, 52, 0, 7); g.fill();
     g.restore();
     k.save(); k.shadowColor = rgba(C.blue, 0.25); k.shadowBlur = 14; k.drawImage(c, 0, 0, VW, VH); k.restore();
-    txt(k, 'Liquid metal type & objects', 32, 140, `600 11px ${EN}`, C.sub);
+    txt(k, en ? 'Liquid metal type & objects' : '液态金属文字与造型', 32, 140, `600 11px ${EN}`, C.sub);
     k.fillStyle = 'rgba(30,30,33,.08)'; k.beginPath(); k.ellipse(414, 150, 46, 6, 0, 0, 7); k.fill();
   });
 };

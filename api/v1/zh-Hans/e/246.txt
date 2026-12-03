@@ -1,15 +1,15 @@
 // Motion Prompt #246 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#246
 //
 // 揭示式页脚 / 英文名：Reveal footer
-// 素材包：lp3 (落地页与网页效果（第 3 弹）) · 元素 06 · 类别：滚动与拖拽效果
+// 素材包：lp3 (网页效果第三辑) · 元素 06 · 类别：滚动与拖拽效果
 // 示例内容：到达页面末尾时，白色内容区带着阴影向上移动，露出固定在其下方的蓝色页脚；页脚内容在出现时略微向上滑动。
 // 动效规格：
-//   - 显示区域为 511 × 170；页脚（高 130 px，蓝色 #2F6BEB）固定在底部。单次循环 4.7 秒（每个 9.4 秒的素材包周期循环两次）。
-//   - 滚动：0.35–2.0 秒从 0→130 px，3.0–4.35 秒从 130→0（cubic ease-in-out）。白色内容区覆盖在页脚上方，向上移动的距离等于滚动量。
+//   - 显示区域为 511 × 170；页脚（高 130 px，蓝色 #2F6BEB）固定在底部。每次循环 4.7 秒，在素材包的 9.4 秒周期内播放两次。
+//   - 滚动：0.35–2.0 秒从 0→130 px，3.0–4.35 秒从 130→0（三次缓入缓出（cubic ease-in-out））。白色内容区覆盖在页脚上方，向上移动的距离等于滚动量。
 //   - 内容区底边：圆角半径 0 → 14（按 q × 3 达到完整圆角），阴影模糊 18，向下偏移 6，不透明度 0 → 0.35（由 q × 4 控制），其中 q = scroll / 130。
 //   - 页脚内容从下方 26 × (1 − q) px 处滑至原位：两行标题（28 px，第二行为浅蓝色 #C9D8FB）、四个链接，以及带蓝色箭头的白色圆形按钮。
 //   - CSS 做法：将页脚设为 position: sticky; bottom: 0（或 fixed），并为主内容设置背景与更高的 z-index。
-// 适用场景：适合为联系、招聘、订阅邮件等页面末尾的行动号召，呈现令人印象深刻的最后一屏。
+// 适用场景：适合在页面末尾展示联系、招聘或邮件订阅入口，让最后一屏随着正文上移而展开。
 // 标签：页脚、显现、固定页脚、帘幕、滚动、视差
 // 尺寸：539x208 px · 循环时长：9.4 秒
 // 依赖：共用辅助代码 lp3 -> ../../kit/lp3.js
@@ -21,7 +21,8 @@
 
 // @element 06
 // 06 页脚揭示：页脚固定在正文下方，滚动到底部时正文向上移开，露出页脚。
-CELLS[5] = (k, w, h, u) => {
+CELLS[5] = (k, w, h, u, lang = 'zh-Hans') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 0);
   const y = steps([[0.35, 0], [2.0, 130], [3.0, 130], [4.35, 0]], u);   // 滚动 130 像素时完全露出页脚。
@@ -31,9 +32,10 @@ CELLS[5] = (k, w, h, u) => {
     const FY = VH - 130;
     k.fillStyle = C.blue; k.fillRect(0, FY, VW, 130);
     const fy = FY + 26 * (1 - q);
-    txt(k, "Let's make", 28, fy + 48, `900 28px ${EN}`, '#fff');
-    txt(k, 'something.', 28, fy + 80, `900 28px ${EN}`, C.blueL);
-    [['Work', 'About'], ['Blog', 'Contact']].forEach((col, i) => col.forEach((s, j) => txt(k, s, 290 + i * 80, fy + 44 + j * 22, `600 12px ${EN}`, 'rgba(255,255,255,.85)')));
+    txt(k, en ? 'Let\'s make' : '我们一起', 28, fy + 48, `900 28px ${EN}`, '#fff');
+    txt(k, en ? 'something.' : '做点新东西。', 28, fy + 80, `900 28px ${EN}`, C.blueL);
+    const links = en ? [['Work', 'About'], ['Blog', 'Contact']] : [['作品', '关于我们'], ['日志', '联系']];
+    links.forEach((col, i) => col.forEach((s, j) => txt(k, s, 290 + i * 80, fy + 44 + j * 22, `600 12px ${EN}`, 'rgba(255,255,255,.85)')));
     k.fillStyle = '#FFFFFF'; k.beginPath(); k.arc(462, fy + 66, 16, 0, 7); k.fill();
     k.strokeStyle = C.blue; k.lineWidth = 2.2; k.beginPath(); k.moveTo(456, fy + 66); k.lineTo(468, fy + 66); k.moveTo(463, fy + 61); k.lineTo(468, fy + 66); k.lineTo(463, fy + 71); k.stroke();
     // 正文覆盖在页脚上方，随滚动向上移动。
@@ -41,7 +43,7 @@ CELLS[5] = (k, w, h, u) => {
     k.shadowColor = `rgba(30,30,33,${0.35 * Math.min(1, q * 4)})`; k.shadowBlur = 18; k.shadowOffsetY = 6;
     k.fillStyle = '#fff'; rr(k, 0, -10, VW, VH + 10, [0, 0, 14 * Math.min(1, q * 3), 14 * Math.min(1, q * 3)]); k.fill();
     k.shadowColor = 'transparent';
-    txt(k, 'WORKS', 28, 40, `800 11px ${EN}`, C.blue, 'left', 'alphabetic', '2px');
+    txt(k, en ? 'WORKS' : '精选作品', 28, 40, `800 11px ${EN}`, C.blue, 'left', 'alphabetic', '2px');
     for (let i = 0; i < 3; i++) { art(k, 28 + i * 156, 54, 142, 78, i + 1, 8); bars(k, 28 + i * 156, 142, 110, 2); }
     k.restore();
     sbar(k, q, 0.55);

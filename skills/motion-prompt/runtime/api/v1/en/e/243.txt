@@ -20,7 +20,7 @@
 
 // @element 03
 // 03 速度倾斜：滚动越快，图片倾斜越大；停止后恢复直立。
-CELLS[2] = (k, w, h, u) => {
+CELLS[2] = (k, w, h, u, lang = 'en') => {
   u = snapU(u);
   frame(k, 0);
   const Y = t => steps([[0.25, 0], [1.25, 240], [1.95, 240], [2.55, 480], [3.25, 480], [4.45, 720]], t);   // 滚动量，每个周期前进 720 像素，即六段。
@@ -43,7 +43,7 @@ CELLS[2] = (k, w, h, u) => {
     }
     // 右下角速度刻度。
     k.fillStyle = 'rgba(30,30,33,.82)'; rr(k, 380, 136, 112, 24, 12); k.fill();
-    txt(k, 'skew', 394, 148.5, `600 10px ${MONO}`, 'rgba(255,255,255,.7)', 'left', 'middle');
+    txt(k, lang === 'en' ? 'skew' : '倾角', 394, 148.5, `600 10px ${MONO}`, 'rgba(255,255,255,.7)', 'left', 'middle');
     txt(k, `${(sk * 180 / Math.PI).toFixed(1)}°`, 478, 148.5, `700 11px ${MONO}`, C.blueL, 'right', 'middle');
     sbar(k, mod(y, 720) / 720, 0.25);
   });

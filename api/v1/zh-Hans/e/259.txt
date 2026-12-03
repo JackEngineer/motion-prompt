@@ -1,15 +1,15 @@
 // Motion Prompt #259 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#259
 //
 // 液态金属 / 英文名：Liquid metal
-// 素材包：lp3 (落地页与网页效果（第 3 弹）) · 元素 19 · 类别：背景与质感
-// 示例内容：浅色页面上的大字 FLOW 和球体内，黑、蓝、白色的反射不断流动、起伏，呈现液态金属效果。
+// 素材包：lp3 (网页效果第三辑) · 元素 19 · 类别：背景与质感
+// 示例内容：浅色页面上的“流动”大字 和球体内，黑、蓝、白色的反射不断流动、起伏，呈现液态金属效果。
 // 动效规格：
-//   - 显示区域 511 × 170，浅色渐变背景为白色 → #F1F0EE，包含文字 FLOW，字号 84 px，以及半径 52 的球体。单次循环 4.7 秒，每个 9.4 秒的包循环内播放 2 次。
+//   - 显示区域 511 × 170，浅色渐变背景为白色 → #F1F0EE，包含文字“流动”，字号 84 px，以及半径 52 的球体。每次循环 4.7 秒，在素材包的 9.4 秒周期内播放两次。
 //   - 图案值 v = sin(0.03x + 2.3·sin(0.045y + a) + a) + 0.55·sin(0.08y − 0.018x + 2a) + 0.3·sin(0.05(x+y) − a)，其中 a = 2πt/4.7。
 //   - 将 v × 0.22 + y × 0.002 映射到循环色带，依次为黑色 #1E1E21 → 蓝色 #2F6BEB → #C9D8FB → 白色 → #9DB8F6 → 白色 → #E4ECFE → #2F6BEB → #1E1E21。
 //   - 在 128 × 43 网格上计算并拉伸，再按文字和球体形状裁切。球体左上方叠加白色高光，右下方叠加阴影；整体外围添加蓝色光晕，不透明度 0.25、模糊 14。
 //   - #022 扫光是一道光带横穿表面，液态金属则让整个表面的反射持续扭曲、移动。
-// 适用场景：适合 AI、科技或音乐网站中的标题和标志，呈现未来感与材质触感。
+// 适用场景：适合 AI、科技或音乐网站的标题与标志，用流动的金属反光呈现未来感。
 // 标签：液态金属、镀铬、金属质感、着色器、反射、文字排版
 // 尺寸：539x208 px · 循环时长：9.4 秒
 // 依赖：共用辅助代码 lp3 -> ../../kit/lp3.js
@@ -21,7 +21,8 @@
 
 // @element 19
 // 19 液态金属：文字与球体内的反射持续流动，呈现熔融金属质感。
-CELLS[18] = (k, w, h, u) => {
+CELLS[18] = (k, w, h, u, lang = 'zh-Hans') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 2);
   // 金属色阶依次为黑、蓝、浅蓝、白、中蓝、白、极浅蓝、蓝、黑。
@@ -39,7 +40,7 @@ CELLS[18] = (k, w, h, u) => {
     });
     // 把文字与球体合并成遮罩，再裁切金属纹理。
     const [mc, mg] = layer(k, 'metal-m', VW, VH);
-    txt(mg, 'FLOW', 30, 112, `900 84px ${EN}`, '#000', 'left', 'alphabetic', '2px');
+    txt(mg, en ? 'FLOW' : '流动', 30, 112, `900 84px ${EN}`, '#000', 'left', 'alphabetic', '2px');
     mg.beginPath(); mg.arc(414, 80, 52, 0, 7); mg.fill(); mg.restore();
     g.globalCompositeOperation = 'destination-in'; g.drawImage(mc, 0, 0, VW, VH);
     g.globalCompositeOperation = 'source-over';
@@ -48,7 +49,7 @@ CELLS[18] = (k, w, h, u) => {
     g.fillStyle = sg; g.beginPath(); g.arc(414, 80, 52, 0, 7); g.fill();
     g.restore();
     k.save(); k.shadowColor = rgba(C.blue, 0.25); k.shadowBlur = 14; k.drawImage(c, 0, 0, VW, VH); k.restore();
-    txt(k, 'Liquid metal type & objects', 32, 140, `600 11px ${EN}`, C.sub);
+    txt(k, en ? 'Liquid metal type & objects' : '液态金属文字与造型', 32, 140, `600 11px ${EN}`, C.sub);
     k.fillStyle = 'rgba(30,30,33,.08)'; k.beginPath(); k.ellipse(414, 150, 46, 6, 0, 0, 7); k.fill();
   });
 };

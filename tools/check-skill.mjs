@@ -173,6 +173,25 @@ async function browserLanguages(page, galleryUrl, catalog) {
     assert.equal(await page.locator('html').getAttribute('lang'), 'zh-Hans');
   }
 
+  const coupon = new URL(galleryUrl);
+  coupon.searchParams.set('lang', 'zh-Hans');
+  coupon.hash = '253';
+  await page.addInitScript(() => {
+    const fillText = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
+      if (this.canvas.id === 'd-canvas' && (text === '七折' || text === '30% OFF')) this.canvas.dataset.discount = text;
+      return fillText.call(this, text, ...args);
+    };
+  });
+  await page.goto(coupon.href);
+  await page.locator('#d-canvas[data-discount="七折"]').waitFor();
+  assert.match(await page.locator('#d-prompt').textContent(), /七折/);
+  await page.locator('#d-close').click();
+  await page.getByRole('button', { name: 'English', exact: true }).click();
+  await page.evaluate(() => { location.hash = '253'; });
+  await page.locator('#d-canvas[data-discount="30% OFF"]').waitFor();
+  assert.match(await page.locator('#d-prompt').textContent(), /30% OFF/);
+
   const element = catalog.elements[0];
   for (const lang of ['en', 'zh-Hans']) {
     const detail = new URL(galleryUrl);

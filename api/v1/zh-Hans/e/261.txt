@@ -1,15 +1,15 @@
 // Motion Prompt #261 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#261
 //
 // 树影光斑 / 英文名：Dappled light
-// 素材包：lp3 (落地页与网页效果（第 3 弹）) · 元素 21 · 类别：背景与质感
+// 素材包：lp3 (网页效果第三辑) · 元素 21 · 类别：背景与质感
 // 示例内容：窗外斜照进来的白色阳光落在浅灰到浅蓝的墙面上，模糊的叶影缓缓摇曳，形成树影光斑。前景放着标题和花瓶。
 // 动效规格：
-//   - 显示区域 511 × 170，墙面从 #F1F0EE → #F1F5FF。单次循环 4.7 秒，每个 9.4 秒的包循环内播放 2 次。
-//   - 阳光使用梯形，上边缘 170～470、下边缘 60～380，以 screen 混合模式叠加白色渐变，不透明度为 0～0.95。
+//   - 显示区域 511 × 170，墙面从 #F1F0EE → #F1F5FF。每次循环 4.7 秒，在素材包的 9.4 秒周期内播放两次。
+//   - 阳光使用梯形，上边缘 170～470、下边缘 60～380，以 滤色（screen）混合模式叠加白色渐变，不透明度为 0～0.95。
 //   - 叶影包含 3 根长 230 的枝条，每根有 5～6 对 17 × 7 的椭圆叶片。枝条摆动 ±0.06 rad，叶片摆动 ±0.22 rad，分别按 2πt/4.7 及其 2 倍频率摆动，每根枝条和每片叶子的相位各不相同。
 //   - 阴影先在离屏画布用蓝色 #2F6BEB 绘制，模糊 4.5 px 后以 0.3 不透明度叠加。用蓝色而非灰色阴影，可在保持明亮配色的同时呈现日照感。
 //   - 搭配照片时，也可以叠加真实树枝的 PNG 或视频。
-// 适用场景：适合陶器、家具、护肤品或咖啡馆网站背景，营造自然光下的平静感。
+// 适用场景：适合陶器、家具、护肤品或咖啡馆网站，在背景中呈现柔和的自然光。
 // 标签：斑驳光影、树叶阴影、林间漏光、日光、阴影叠加、背景
 // 尺寸：539x208 px · 循环时长：9.4 秒
 // 依赖：共用辅助代码 lp3 -> ../../kit/lp3.js
@@ -21,7 +21,8 @@
 
 // @element 21
 // 21 叶影斑驳：墙面光带内的模糊叶影缓慢摇动，受光位置略亮且偏暖。
-CELLS[20] = (k, w, h, u) => {
+CELLS[20] = (k, w, h, u, lang = 'zh-Hans') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 2);
   view(k, () => {
@@ -47,10 +48,10 @@ CELLS[20] = (k, w, h, u) => {
     g.filter = 'none'; g.restore();
     k.save(); k.globalAlpha = 0.3; k.drawImage(c, 0, 0, VW, VH); k.restore();
     // 页面内容。
-    txt(k, 'MORNING CERAMICS', 30, 50, `800 10px ${EN}`, C.blue, 'left', 'alphabetic', '3px');
-    txt(k, '盛满阳光的器皿', 28, 86, `900 26px ${JP}`, C.ink);
+    txt(k, en ? 'MORNING CERAMICS' : '晨光陶艺', 30, 50, `800 10px ${EN}`, C.blue, 'left', 'alphabetic', '3px');
+    txt(k, en ? 'Vessels for sunlight' : '盛满阳光的器皿', 28, 86, `900 26px ${JP}`, C.ink);
     bars(k, 30, 100, 160, 2, 'rgba(30,30,33,.15)');
-    k.fillStyle = C.ink; rr(k, 30, 126, 92, 26, 13); k.fill(); txt(k, 'SHOP', 76, 139.5, `800 11px ${EN}`, '#fff', 'center', 'middle', '2px');
+    k.fillStyle = C.ink; rr(k, 30, 126, 92, 26, 13); k.fill(); txt(k, en ? 'SHOP' : '选购', 76, 139.5, `800 11px ${EN}`, '#fff', 'center', 'middle', '2px');
     // 花瓶。
     k.fillStyle = 'rgba(30,30,33,.12)'; k.beginPath(); k.ellipse(330, 156, 40, 7, 0, 0, 7); k.fill();
     k.fillStyle = C.blueM; k.beginPath(); k.moveTo(312, 70); k.bezierCurveTo(292, 110, 296, 156, 330, 156); k.bezierCurveTo(364, 156, 368, 110, 348, 70); k.closePath(); k.fill();

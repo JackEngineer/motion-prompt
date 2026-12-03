@@ -20,7 +20,8 @@
 
 // @element 24
 // 24 CRT 效果：叠加水平扫描线、细竖纹、字符色差与辉光、向下滚动的亮带及四角暗角。
-CELLS[23] = (k, w, h, u) => {
+CELLS[23] = (k, w, h, u, lang = 'zh-Hans') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 2);
   const ph = W1 * u;
@@ -33,15 +34,15 @@ CELLS[23] = (k, w, h, u) => {
     const flick = 0.93 + 0.07 * (0.5 + 0.5 * Math.sin(12 * ph));
     const draw = (dx, col, a) => {
       k.save(); k.globalAlpha = a * flick; k.shadowColor = col; k.shadowBlur = 10;
-      txt(k, 'PLAY', X + SW / 2 + dx, Y + 74, `900 64px ${MONO}`, col, 'center', 'middle', '6px');
-      if (dx === 0) { k.shadowColor = C.blueM; k.shadowBlur = 4; txt(k, 'HI-SCORE 024100', X + SW / 2, Y + 26, `700 11px ${MONO}`, C.blueM, 'center', 'middle', '2px'); }
+      txt(k, en ? 'PLAY' : '开始', X + SW / 2 + dx, Y + 74, `900 64px ${MONO}`, col, 'center', 'middle', '6px');
+      if (dx === 0) { k.shadowColor = C.blueM; k.shadowBlur = 4; txt(k, en ? 'HI-SCORE 024100' : '最高分 024100', X + SW / 2, Y + 26, `700 11px ${MONO}`, C.blueM, 'center', 'middle', '2px'); }
       k.restore();
     };
     k.globalCompositeOperation = 'lighter';
     draw(-1.6, C.blue, 0.9); draw(1.6, C.blueM, 0.8);
     k.globalCompositeOperation = 'source-over';
     draw(0, '#fff', 0.9);
-    if (Math.sin(4 * ph) > -0.2) txt(k, '▶ PRESS START', X + SW / 2, Y + 122, `700 12px ${MONO}`, C.blueL, 'center', 'middle', '2px');
+    if (Math.sin(4 * ph) > -0.2) txt(k, en ? '▶ PRESS START' : '▶ 按开始键', X + SW / 2, Y + 122, `700 12px ${MONO}`, C.blueL, 'center', 'middle', '2px');
     // 模拟显像管三色子像素的竖向条纹。
     const RGB = [rgba(C.blue, 0.1), rgba(C.blueM, 0.06), rgba(C.blueXL, 0.05)];
     for (let x = X; x < X + SW; x += 3) for (let c = 0; c < 3; c++) { k.fillStyle = RGB[c]; k.fillRect(x + c, Y, 1, SH); }

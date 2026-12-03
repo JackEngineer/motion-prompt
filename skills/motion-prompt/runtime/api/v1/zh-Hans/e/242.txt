@@ -1,14 +1,14 @@
 // Motion Prompt #242 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#242
 //
 // 滚动序列帧动画 / 英文名：Image sequence on scroll
-// 素材包：lp3 (落地页与网页效果（第 3 弹）) · 元素 02 · 类别：滚动与拖拽效果
+// 素材包：lp3 (网页效果第三辑) · 元素 02 · 类别：滚动与拖拽效果
 // 示例内容：滚动时，柠檬汽水罐随之转动，反向滚动则反向转动。动画通过切换 36 张序列帧实现，帧号和进度线显示当前位置。
 // 动效规格：
-//   - 显示区域为 511 × 170：左侧是产品文案和 150 px 长的进度线，右侧是罐体（半径 36，高 118）。单次循环 4.7 秒（每个 9.4 秒的素材包周期循环两次）。
-//   - 滚动进度 s：0.3–2.3 秒从 0→1，2.9–4.4 秒从 1→0（cubic ease-in-out）。帧号 f = floor(s × 36)：每圈 36 帧，每帧转动 10°。
+//   - 显示区域为 511 × 170：左侧是产品文案和 150 px 长的进度线，右侧是罐体（半径 36，高 118）。每次循环 4.7 秒，在素材包的 9.4 秒周期内播放两次。
+//   - 滚动进度 s：0.3–2.3 秒从 0→1，2.9–4.4 秒从 1→0（三次缓入缓出（cubic ease-in-out））。帧号 f = floor(s × 36)：每圈 36 帧，每帧转动 10°。
 //   - 帧间不插值：只有 f 变化时才更换画面，因此慢速滚动会呈现逐帧推进的感觉。
 //   - 罐体的标签、圆点和文字位于经度 φ 上：x = 36·sin(φ + f × 10°)，仅在 cos 为正的一侧显示，并按 cos 压缩。两侧边缘加上明暗着色。
-//   - “frame 004 / 36”读数和进度线跟随 f 变化；右侧滚动条跟随滚动位置变化。
+//   - “第 004 / 36 帧”读数和进度线跟随 f 变化；右侧滚动条跟随滚动位置变化。
 // 适用场景：适合展示产品的各个角度，或像 Apple 产品页面那样，用滚动驱动类似视频的序列动画。
 // 标签：图像序列、滚动、帧序列、产品展示、360° 旋转、随滚动逐帧播放、画布
 // 尺寸：539x208 px · 循环时长：9.4 秒
@@ -21,7 +21,8 @@
 
 // @element 02
 // 02 序列帧动画：按滚动量逐帧切换商品图，让易拉罐呈现旋转效果。
-CELLS[1] = (k, w, h, u) => {
+CELLS[1] = (k, w, h, u, lang = 'zh-Hans') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 0);
   const s = steps([[0.3, 0], [2.3, 1], [2.9, 1], [4.4, 0]], u);       // 归一化滚动量，范围为 0～1。
@@ -29,13 +30,14 @@ CELLS[1] = (k, w, h, u) => {
   const ang = f / N * TAU;
   view(k, () => {
     k.fillStyle = C.soft; k.fillRect(0, 0, VW, VH);
-    txt(k, 'NEW FLAVOR', 32, 50, `800 11px ${EN}`, C.blue, 'left', 'alphabetic', '2px');
-    txt(k, '柠檬汽水', 32, 80, `800 22px ${JP}`, C.ink);
+    txt(k, en ? 'NEW FLAVOR' : '全新口味', 32, 50, `800 11px ${EN}`, C.blue, 'left', 'alphabetic', '2px');
+    txt(k, en ? 'Lemon soda' : '柠檬汽水', 32, 80, `800 22px ${JP}`, C.ink);
     bars(k, 32, 96, 150, 3);
     // 进度与帧编号。
     k.fillStyle = C.faint; rr(k, 32, 136, 150, 5, 2.5); k.fill();
     k.fillStyle = C.blue; rr(k, 32, 136, 150 * (f + 1) / N, 5, 2.5); k.fill();
-    txt(k, `frame ${String(f + 1).padStart(3, '0')} / ${N}`, 32, 158, `600 10px ${MONO}`, C.sub);
+    const counter = `${String(f + 1).padStart(3, '0')} / ${N}`;
+    txt(k, en ? `frame ${counter}` : `第 ${counter} 帧`, 32, 158, `600 10px ${MONO}`, C.sub);
     // 商品展示台。
     const X = 330, Y = 86;
     const st = k.createRadialGradient(X, Y + 10, 10, X, Y + 10, 130); st.addColorStop(0, C.blueBg); st.addColorStop(1, rgba(C.blueBg, 0)); k.fillStyle = st; k.fillRect(200, 0, 311, VH);
@@ -54,9 +56,9 @@ CELLS[1] = (k, w, h, u) => {
     }
     k.fillStyle = C.blue; k.fillRect(X - R, Y - 18, R * 2, 36);
     const lc = Math.cos(ang);
-    if (lc > 0.05) { const lx = X + R * Math.sin(ang); k.save(); k.translate(lx, Y); k.scale(lc, 1); txt(k, 'LEMON', 0, 1, `900 15px ${EN}`, '#fff', 'center', 'middle', '1px'); k.restore(); }
+    if (lc > 0.05) { const lx = X + R * Math.sin(ang); k.save(); k.translate(lx, Y); k.scale(lc, 1); txt(k, en ? 'LEMON' : '柠檬', 0, 1, `900 15px ${EN}`, '#fff', 'center', 'middle', '1px'); k.restore(); }
     const bc = Math.cos(ang + Math.PI);
-    if (bc > 0.05) { const bx = X + R * Math.sin(ang + Math.PI); k.save(); k.translate(bx, Y); k.scale(bc, 1); txt(k, 'SODA', 0, 1, `900 15px ${EN}`, C.blueL, 'center', 'middle', '1px'); k.restore(); }
+    if (bc > 0.05) { const bx = X + R * Math.sin(ang + Math.PI); k.save(); k.translate(bx, Y); k.scale(bc, 1); txt(k, en ? 'SODA' : '汽水', 0, 1, `900 15px ${EN}`, C.blueL, 'center', 'middle', '1px'); k.restore(); }
     // 立体阴影。
     const sh = k.createLinearGradient(X - R, 0, X + R, 0); sh.addColorStop(0, 'rgba(30,30,33,.28)'); sh.addColorStop(0.35, 'rgba(255,255,255,.28)'); sh.addColorStop(0.55, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(30,30,33,.3)');
     k.fillStyle = sh; k.fillRect(X - R, H0 - 8, R * 2, H1 - H0 + 16); k.restore();

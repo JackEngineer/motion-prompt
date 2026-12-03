@@ -20,12 +20,13 @@
 
 // @element 04
 // 04 分栏反向滚动：左右两列反向移动，使下一组内容同时对齐。
-CELLS[3] = (k, w, h, u) => {
+CELLS[3] = (k, w, h, u, lang = 'en') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 0);
   const s = steps([[0.35, 0], [1.15, 1], [1.95, 1], [2.75, 2], [3.6, 2], [4.45, 0]], u);   // 当前组，范围为 0～2。
   const HW = VW / 2;
-  const SEC = [[C.blue, '01', 'COLOR', 0], [C.blueL, '02', 'SHAPE', 1], [C.blueM, '03', 'MOTION', 3]];
+  const SEC = [[C.blue, '01', en ? 'COLOR' : '色彩', 0], [C.blueL, '02', en ? 'SHAPE' : '形状', 1], [C.blueM, '03', en ? 'MOTION' : '动感', 3]];
   view(k, () => {
     // 左列按 0、1、2 自上而下排列，向上移动。
     k.save(); k.beginPath(); k.rect(0, 0, HW, VH); k.clip();

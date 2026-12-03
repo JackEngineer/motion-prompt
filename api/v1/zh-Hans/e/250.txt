@@ -1,15 +1,15 @@
 // Motion Prompt #250 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#250
 //
 // 全息卡片 / 英文名：Holographic card
-// 素材包：lp3 (落地页与网页效果（第 3 弹）) · 元素 10 · 类别：指针交互
+// 素材包：lp3 (网页效果第三辑) · 元素 10 · 类别：指针交互
 // 示例内容：在浅色页面上，卡片朝着环绕移动的光标倾斜。镭射箔光泽（本例为不同深浅的蓝色，真实卡片为彩虹色）、细斜线和白色反光都随光标移动，让颜色随角度变化。
 // 动效规格：
-//   - 显示区域为 511 × 170：浅色页面上放置一张 172 × 112 的卡片（圆角半径 10）。单次循环 4.7 秒（每个 9.4 秒的素材包周期循环两次）。
+//   - 显示区域为 511 × 170：浅色页面上放置一张 172 × 112 的卡片（圆角半径 10）。每次循环 4.7 秒，在素材包的 9.4 秒周期内播放两次。
 //   - 光标沿 8 字形移动：x = 255 + 112·sin(2πt/4.7)，y = 86 + 40·sin(4πt/4.7)；nx 和 ny 为映射至 −1…1 的光标位置。
 //   - 倾斜：横向 ry = nx × 0.42 rad（约 24°），上下 rx = −ny × 0.3 rad。绘制时按 cos(ry) 和 cos(rx) 压缩，再用 sin × 0.16 的错切模拟透视；阴影向相反方向移动 14 px。
-//   - 镭射箔：在蓝色底层（#9DB8F6 → #2F6BEB）上，以 overlay 模式（不透明度 0.95）叠加蓝白色线性渐变，色带偏移 nx × 70 + ny × 30 px，并以 soft-light 模式叠加每隔 5 px 一条的斜线。
-//   - 反光：以 screen 模式，在朝向光标的一侧绘制半径 90 的白色径向光（相对中心偏移 nx × 70、ny × 40）。与 #153 3D 倾斜不同，重点是随角度移动的镭射箔光泽（真实卡片为彩虹色，本例用蓝色深浅表现）。
-// 适用场景：适合会员卡、门票或限量商品等，需要体现特别感与收藏价值的内容。
+//   - 镭射箔：在蓝色底层（#9DB8F6 → #2F6BEB）上，以叠加（overlay）模式（不透明度 0.95）叠加蓝白色线性渐变，色带偏移 nx × 70 + ny × 30 px，并以柔光（soft-light）模式叠加每隔 5 px 一条的斜线。
+//   - 反光：以滤色（screen）模式，在朝向光标的一侧绘制半径 90 的白色径向光（相对中心偏移 nx × 70、ny × 40）。与 #153 3D 倾斜不同，重点是随角度移动的镭射箔光泽（真实卡片为彩虹色，本例用蓝色深浅表现）。
+// 适用场景：适合会员卡、门票和限量商品，突出卡片的镭射质感与收藏属性。
 // 标签：全息效果、全息、烫箔、卡片、倾斜、彩虹色、悬停
 // 尺寸：539x208 px · 循环时长：9.4 秒
 // 依赖：共用辅助代码 lp3 -> ../../kit/lp3.js
@@ -21,7 +21,8 @@
 
 // @element 10
 // 10 全息卡片：卡片随光标倾斜，彩虹箔面和反光追随光标移动。
-CELLS[9] = (k, w, h, u) => {
+CELLS[9] = (k, w, h, u, lang = 'zh-Hans') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 1);
   const cx = 255 + 112 * Math.sin(W1 * u), cy = 86 + 40 * Math.sin(2 * W1 * u);     // 光标沿八字路径移动。
@@ -47,9 +48,9 @@ CELLS[9] = (k, w, h, u) => {
     g.save(); g.translate(CWd / 2, 52); g.fillStyle = C.blueL; g.beginPath();
     for (let i = 0; i < 10; i++) { const r = i % 2 ? 13 : 30, a = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
     g.closePath(); g.fill(); g.fillStyle = C.ink; [-7, 7].forEach(ex => { g.beginPath(); g.arc(ex, 0, 2.6, 0, 7); g.fill(); }); g.restore();
-    g.fillStyle = C.blue; rr(g, 10, 10, 44, 15, 7.5); g.fill(); txt(g, '★ RARE', 32, 18, `800 8.5px ${EN}`, '#fff', 'center', 'middle');
-    txt(g, 'No.241', 12, CHd - 12, `700 9px ${MONO}`, 'rgba(255,255,255,.85)');
-    txt(g, 'STARLING', CWd - 12, CHd - 12, `800 11px ${EN}`, '#fff', 'right', 'alphabetic', '1.5px');
+    g.fillStyle = C.blue; rr(g, 10, 10, 44, 15, 7.5); g.fill(); txt(g, en ? '★ RARE' : '★ 稀有', 32, 18, `800 8.5px ${EN}`, '#fff', 'center', 'middle');
+    txt(g, en ? 'No.241' : '编号 241', 12, CHd - 12, `700 9px ${MONO}`, 'rgba(255,255,255,.85)');
+    txt(g, en ? 'STARLING' : '星灵', CWd - 12, CHd - 12, `800 11px ${EN}`, '#fff', 'right', 'alphabetic', '1.5px');
     // 光标所在侧的白色反光。
     const gx = CWd / 2 + nx * 70, gy = CHd / 2 + ny * 40;
     const gl = g.createRadialGradient(gx, gy, 2, gx, gy, 90); gl.addColorStop(0, 'rgba(255,255,255,.55)'); gl.addColorStop(1, 'rgba(255,255,255,0)');

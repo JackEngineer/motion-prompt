@@ -67,6 +67,7 @@ MotionPrompt.pack('<pack>', function () {
 
 - 标记行必须严格使用两个空格缩进的 `// @kit`、`// @element NN`、`// @shared`、`// @end`。构建器以标记切分代码；元素代码从自身标记开始，到下一标记前结束。元素需要但不在自身区块内的内容，必须放在 `@kit` 或 `@shared` 中。只属于单个元素的辅助常量，如预计算粒子表，应放在该元素区块内。
 - `cells[i](k, w, h, u)` 中，`k` 是已由调用方清空并包在 save/restore 中的 CanvasRenderingContext2D，`w,h` 为素材包宽高，`u` 为 `[0, cycle)` 范围内的秒数。它必须是 `u` 的纯函数：绘制时不使用 Date 或 Math.random（带固定种子的预计算表可以），不在调用间保留状态，`u = cycle → 0` 必须无缝衔接。源码可使用 `camCell`、`anim`、`abCell` 等包装器，但存入 cells 的函数签名必须一致。
+- 带中英文画面文字的绘制函数可接收第五个参数 `lang = DEFAULT_CANVAS_LANG`。在 `@kit` 中把默认值设为 `zh-Hans`。示例库传入页面语言，构建器为独立中文和英文参考代码写入对应的默认值。
 - 元素只绘制自己的卡片内容，不绘制页眉、卡片外框、编号或名称标签。网站负责添加这些内容，并为各卡片设置不同播放相位。
 - 除 `document.createElement('canvas')` 创建离屏画布外，不访问 DOM，不发起网络请求。
 - 图片：以图像为主题的素材包可以在 `packs/<pack>/img/` 附带自制并按 MIT 发布的图片。例如 artstyle 将同一底稿按不同画风重绘。文件名小写，使用 `.webp`、`.png` 或 `.jpg`，控制体积；artstyle 使用卡片两倍尺寸的 27 张 WebP，总体约 1 MB。kit 通过 `new Image()` 从 pack.js 所在目录（`document.currentScript`）加载，单独粘贴 kit 时回退到公开站点 URL。工厂返回 `images: ['img/x.webp', …]` 和加载完成的 Promise `ready`。未加载时元素只画纯色背景，不抛异常；加载后画面仍是 `u` 的纯函数。网站在 `ready` 完成后重绘，拒绝时标记卡片加载失败；`tools/check.mjs` 和 `dev/preview.html` 会等待该 Promise，`tools/build.mjs` 检查图片文件存在。

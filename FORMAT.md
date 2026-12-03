@@ -82,6 +82,7 @@ Rules:
   Math.random at draw time (seeded tables are fine), no state carried between calls, loop must be seamless
   at `u = cycle → 0`. Wrappers in the source (`camCell`, `anim`, `abCell` …) are fine as long as the stored
   cell has this signature.
+- A cell with bilingual on-canvas text can take a fifth parameter, `lang = DEFAULT_CANVAS_LANG`. Define the default as `zh-Hans` in its kit. The gallery passes its current language, and the build sets the default for each standalone Chinese or English reference.
 - An element draws only its own card: no page header, card frame, number or name label. The site adds those
   and applies its own per-tile phase offset.
 - No DOM access except creating offscreen canvases (`document.createElement('canvas')`). No network.

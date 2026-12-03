@@ -20,7 +20,8 @@
 
 // @element 18
 // 18 竖纹玻璃：竖槽玻璃后的色块与文字被逐槽压缩并晕开，玻璃板缓慢左右移动。
-CELLS[17] = (k, w, h, u) => {
+CELLS[17] = (k, w, h, u, lang = 'zh-Hans') => {
+  const en = lang === 'en';
   u = snapU(u);
   frame(k, 2);
   view(k, () => {
@@ -29,8 +30,8 @@ CELLS[17] = (k, w, h, u) => {
       [['#FFFFFF', 330 + 70 * Math.sin(W1 * u), 70 + 30 * Math.cos(W1 * u), 52], [C.blueL, 420 + 40 * Math.cos(W1 * u + 1), 130, 40], [C.blueXL, 250, 20 + 20 * Math.sin(2 * W1 * u), 34]]
         .forEach(([col, x, y, r]) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); });
       g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 7; g.beginPath(); g.arc(400 - 30 * Math.sin(W1 * u), 88, 46, 0, 7); g.stroke();
-      txt(g, 'SOFT', 32, 80, `900 50px ${EN}`, '#fff', 'left', 'alphabetic', '3px');
-      txt(g, 'FOCUS', 32, 128, `900 50px ${EN}`, C.blueXL, 'left', 'alphabetic', '3px');
+      txt(g, en ? 'SOFT' : '柔光', 32, 80, `900 50px ${EN}`, '#fff', 'left', 'alphabetic', '3px');
+      txt(g, en ? 'FOCUS' : '对焦', 32, 128, `900 50px ${EN}`, C.blueXL, 'left', 'alphabetic', '3px');
     };
     const [bc, bg] = layer(k, 'fl-bg', VW, VH); blobs(bg); bg.restore();
     const [cc, cg, s] = layer(k, 'fl-blur', VW, VH); cg.filter = `blur(${2.5 * s}px)`; blobs(cg); cg.filter = 'none'; cg.restore();
