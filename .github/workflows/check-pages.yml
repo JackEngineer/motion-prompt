@@ -1,0 +1,67 @@
+name: Pages 线上验收
+run-name: 验收 Pages · ${{ github.event.workflow_run.head_sha || github.event.deployment.sha || github.sha }}
+
+on:
+  # 仓库的 Pages 发布任务，包括手动重新运行的部署。
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    types: [completed]
+    branches: [main]
+  # 同时覆盖独立发出的 github-pages 部署成功事件。
+  deployment_status:
+  # 单独复验，不触发重新部署。
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: >-
+      github.repository == 'JackEngineer/motion-prompt' &&
+      ((github.event_name == 'workflow_run' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.conclusion == 'success') ||
+       (github.event_name == 'deployment_status' &&
+        github.event.deployment.environment == 'github-pages' &&
+        github.event.deployment_status.state == 'success') ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    # 新部署会替换同一网址的内容，终止旧版和同次发布的重复验收。手动复验独立运行。
+    concurrency:
+      group: check-pages-${{ github.event_name == 'workflow_dispatch' && 'manual' || 'production' }}
+      cancel-in-progress: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      DEPLOYED_SHA: ${{ github.event.workflow_run.head_sha || github.event.deployment.sha || github.sha }}
+    steps:
+      - name: 检出主分支的验收脚本
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: 确认部署版本属于主分支并提取对应站点
+        run: |
+          git merge-base --is-ancestor "$DEPLOYED_SHA" HEAD
+          mkdir "$RUNNER_TEMP/site"
+          git archive "$DEPLOYED_SHA" -- index.html found.html assets examples packs api/v1 | tar -x -C "$RUNNER_TEMP/site"
+          echo "验收提交 $DEPLOYED_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: 安装锁定的 Playwright 并使用运行器自带的 Chrome
+        run: |
+          npm ci --prefix make-your-own --ignore-scripts --no-audit --no-fund
+          chrome=$(command -v google-chrome)
+          echo "MP_CHROMIUM=$chrome" >> "$GITHUB_ENV"
+
+      - name: 比对线上资源并检查浏览器交互
+        working-directory: ${{ runner.temp }}/site
+        run: |
+          node "$GITHUB_WORKSPACE/tools/check-pages.mjs" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
