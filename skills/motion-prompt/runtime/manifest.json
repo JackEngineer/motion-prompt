@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "catalogVersion": "1.8feba83366",
+  "catalogVersion": "1.e61427f4bb",
   "files": {
     "CONTRIBUTING.ja.md": {
       "bytes": 13121,
@@ -19,8 +19,8 @@
       "sha256": "4ed9f3f5f1884e37b05cb1a20f739f80456e9dddeec7c293eccdaa706dfc4319"
     },
     "FORMAT.zh-Hans.md": {
-      "bytes": 12673,
-      "sha256": "36d1360a7d85acb495acec6e04701fc014b2bc7caa809e1f0c6d974a168c34cf"
+      "bytes": 12773,
+      "sha256": "482a957cddcff528abad1617a6a4ad97cfcb84e0826585297dd22ce2b7116753"
     },
     "LICENSE": {
       "bytes": 1070,
@@ -51,8 +51,8 @@
       "sha256": "0cd89da042e3f62e5cfe465419c9d5d4823ac647d4021c1c6d734da88e7f6bbf"
     },
     "api/v1/catalog.json": {
-      "bytes": 1188868,
-      "sha256": "6110fa375b3395b07ece7271da09266dfaacf6137680c26d51ff60ff3e191ff1"
+      "bytes": 1189004,
+      "sha256": "4cd1b54135c898a84cd82df877159584469f986b3ad110e045e92a024d133737"
     },
     "api/v1/en/catalog.tsv": {
       "bytes": 61369,
@@ -4331,8 +4331,8 @@
       "sha256": "16985537dcbf1eef5dd40dc009c97cadc62f372e41bbe1d5dbd077dede59e146"
     },
     "api/v1/zh-Hans/catalog.tsv": {
-      "bytes": 61538,
-      "sha256": "7ecf7263f25e78bbdabd56dc1d890543d7cb221b450af5060315eed4a7d5fcf9"
+      "bytes": 61537,
+      "sha256": "6c6b93c33927fc722e9a8a6c663ce57b232411b468fd31376d47d52d3eda242e"
     },
     "api/v1/zh-Hans/e/001.txt": {
       "bytes": 3113,
@@ -6447,8 +6447,8 @@
       "sha256": "f7b0cd8d871b356628ffe1f3df1ca69f67cc2ded7e96a4a6f8f643a09ab2ce8d"
     },
     "assets/catalog.js": {
-      "bytes": 1070288,
-      "sha256": "212d247cbc0ccc83456582324ddf7ac5baa0473df1a248c5d99d403acd8a1290"
+      "bytes": 1070411,
+      "sha256": "7789ccf1db3f94d444a58e9c496db752fe8358a69ef44b19ab8126daa53e3065"
     },
     "assets/favicon.svg": {
       "bytes": 343,
@@ -6459,8 +6459,12 @@
       "sha256": "f46e983ccf00b6679f76a56f064bfdfae9df80d03c50a6879e1696e02200a2b2"
     },
     "assets/found.js": {
-      "bytes": 15181,
-      "sha256": "a33e9dd417097742bf0491db601a18fc52ed7d580fd4d2f3a079057a6923097b"
+      "bytes": 15249,
+      "sha256": "2e40a13f8bee7cfd143fd036b946c28ad2021e67620093e0513fea1d2429aebf"
+    },
+    "assets/locale-links.js": {
+      "bytes": 1191,
+      "sha256": "79a044ad324385d1654631f56a5079b550aca1340b2eddda7db24f5d78da1966"
     },
     "assets/og-zh-Hans.png": {
       "bytes": 110304,
@@ -6527,8 +6531,8 @@
       "sha256": "b1500c186c502f6ce3360349069333640fd8adfba48f22f983624728704c4e4a"
     },
     "assets/site.js": {
-      "bytes": 48162,
-      "sha256": "44808df7505a0d7ef44fb7ed752b9e35b5c73debdcd38a3fbe5c733be48f22b7"
+      "bytes": 48230,
+      "sha256": "d82c43b568250289794eafb0bfaee6155efc7e3edcc50e67c86f88b4b0e0f006"
     },
     "data/tags.zh-Hans.json": {
       "bytes": 36181,
@@ -6539,12 +6543,12 @@
       "sha256": "aa3559c2beb6ac062378173a2e8bb2b05f8f8e0e3cf3e4edb50db6284edfdb8c"
     },
     "found.html": {
-      "bytes": 8411,
-      "sha256": "9900534ae2d6af2f1c2e9f72082f18b2856fb42b918087785a22709cbdd8db6d"
+      "bytes": 8626,
+      "sha256": "70df49706ebad52718e3f4ab7cf1ed5db5043bf2eb0cdde75868e69357ee1f36"
     },
     "index.html": {
-      "bytes": 19108,
-      "sha256": "5a5977ecbe01daa6a493faebfb108a1f49c303424b60cb0a4ca09ee9efcb4bd8"
+      "bytes": 19338,
+      "sha256": "3c253862e1e894384c8c4e629eb7785f8e7e62aa669f4e4834654e8e0a1d1e50"
     },
     "make-your-own/README.ja.md": {
       "bytes": 6970,

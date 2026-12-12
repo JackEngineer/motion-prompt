@@ -134,7 +134,7 @@ api/v1/kit/<pack>.js                素材包的 @kit 与所有 @shared 区块�
 
 `// Motion Prompt #<id> · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#<id>`
 
-署名中的链接用于追溯原作。页面中的提示词引用随当前站点解析，CLI 使用当前数据来源。中文 TSV 的 `tags` 列写入译名，JSON 的 `tags` 保留英文搜索键。
+署名中的链接用于追溯原作。 JSON 目录的 `site`、`repo` 指向当前汉化版；`upstream` 单独记录原站和原仓库。页面中的提示词引用随当前站点解析，CLI 使用当前数据来源。中文 TSV 的 `tags` 列写入译名，JSON 的 `tags` 保留英文搜索键。
 
 ## 工具
 

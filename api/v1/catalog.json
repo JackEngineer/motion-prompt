@@ -1,7 +1,11 @@
 {
- "version": "1.8feba83366",
- "site": "https://showheyohtaki.github.io/motion-prompt/",
- "repo": "https://github.com/showheyohtaki/motion-prompt",
+ "version": "1.e61427f4bb",
+ "site": "https://jackengineer.github.io/motion-prompt/",
+ "repo": "https://github.com/JackEngineer/motion-prompt",
+ "upstream": {
+  "site": "https://showheyohtaki.github.io/motion-prompt/",
+  "repo": "https://github.com/showheyohtaki/motion-prompt"
+ },
  "count": 264,
  "packs": [
   {
