@@ -75,6 +75,15 @@ for (const e of cat.elements) {
 }
 assert.doesNotMatch(fs.readFileSync('api/v1/en/catalog.tsv', 'utf8'), eastAsianText, '英文术语列表残留中日文');
 for (const pack of cat.packs) {
+  const guide = fs.readFileSync(`packs/${pack.pack}/README.${zh}.md`, 'utf8');
+  const rows = [...guide.matchAll(/^\| \[#(\d{3})\]\(([^)]+)\)/gm)];
+  const ids = cat.elements.filter(e => e.pack === pack.pack).map(e => e.id);
+  assert.deepEqual(rows.map(row => row[1]), ids, `${pack.pack}: 中文术语表的编号缺失或顺序错误`);
+  for (const [, id, href] of rows) {
+    assert.equal(href, `https://jackengineer.github.io/motion-prompt/?lang=${zh}#${id}`,
+      `${pack.pack}/${id}: GitHub 中文术语表必须直接打开中文版动效`);
+  }
+  assert.ok(guide.includes('离线使用'), `${pack.pack}: 缺少离线查询说明`);
   assert.doesNotMatch(fs.readFileSync(`api/v1/kit/${pack.pack}.js`, 'utf8'), /[\u3040-\u30ff]/, `${pack.pack}: 共用代码残留日文注释`);
 }
 console.log(`通过：${elements} 条中文数据、${specs} 行规格、${sourceTags.size} 个标签译名、两页文案键与初始 HTML、全部中英文 API 提示词与规格、英文术语列表。`);

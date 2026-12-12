@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "catalogVersion": "1.e61427f4bb",
+  "catalogVersion": "1.b799a4976b",
   "files": {
     "CONTRIBUTING.ja.md": {
       "bytes": 13121,
@@ -52,7 +52,7 @@
     },
     "api/v1/catalog.json": {
       "bytes": 1189004,
-      "sha256": "4cd1b54135c898a84cd82df877159584469f986b3ad110e045e92a024d133737"
+      "sha256": "142e442b281e9ab6ef98e06869f0e5562ae3ec5f2eeea837bd25a24cce5ad614"
     },
     "api/v1/en/catalog.tsv": {
       "bytes": 61369,
@@ -6448,7 +6448,7 @@
     },
     "assets/catalog.js": {
       "bytes": 1070411,
-      "sha256": "7789ccf1db3f94d444a58e9c496db752fe8358a69ef44b19ab8126daa53e3065"
+      "sha256": "e21b355b0c043d444b9bc0b4bb64ca7a046eee5516f4c5f1456f5114b73fd809"
     },
     "assets/favicon.svg": {
       "bytes": 343,
@@ -6703,8 +6703,8 @@
       "sha256": "0de2faf52195d540c8b3329f8eeaa3a1fb3fe8e14673a7d557dade7d277a39fe"
     },
     "packs/artstyle/README.zh-Hans.md": {
-      "bytes": 6383,
-      "sha256": "ee8fe29921fbc279ddefeabd71902854c63ee15d5fe20037640da13fdae669e3"
+      "bytes": 7208,
+      "sha256": "4310696fedffde96f0dfc343ec84dd8be4f7dbfb116a7baae11b4c7a72e4c72c"
     },
     "packs/artstyle/README.zh-Hant.md": {
       "bytes": 6809,
@@ -6839,8 +6839,8 @@
       "sha256": "626994084fb9fff5c65f1d765644b9d24b0705f2ed7a6230ca4f09bb7116367a"
     },
     "packs/camera/README.zh-Hans.md": {
-      "bytes": 5265,
-      "sha256": "a678a6033cfbc7ea5214f651f24642eb344ee998e5d4a87a6e21504a4533c894"
+      "bytes": 6090,
+      "sha256": "a8520e38ead14fe4b58fa0f4bfed369dab6f3247596a6f6b9e54b63bdb3f6e13"
     },
     "packs/camera/README.zh-Hant.md": {
       "bytes": 6080,
@@ -6867,8 +6867,8 @@
       "sha256": "8b3bae2da53a777c03d5e8f6e6a1812df1d844eb787a833a5934df10d3f22067"
     },
     "packs/camera2/README.zh-Hans.md": {
-      "bytes": 5683,
-      "sha256": "ab7b6d543cf1bd0f9a8a1e74e876aea5615a981eec040fb8795cbb860e6d2ca5"
+      "bytes": 6508,
+      "sha256": "4b54f7fbbf3e86f7437f75832b604578df12fe53a1d93cf6cb76ed6fcdd69731"
     },
     "packs/camera2/README.zh-Hant.md": {
       "bytes": 6270,
@@ -6895,8 +6895,8 @@
       "sha256": "0d4c16507bf01dba850bec64f330b119b7345e0fc5c0f2821543c025586f5272"
     },
     "packs/diagram/README.zh-Hans.md": {
-      "bytes": 6636,
-      "sha256": "cc3fa6c93ff99afe4b41cd847cc5c37b0710f7f5fce1012494db4090e3d40222"
+      "bytes": 7461,
+      "sha256": "81f8da4670d83f488d0ac3a04558670d4bebb1ee37bf9fb0676fe803b4ea9b12"
     },
     "packs/diagram/README.zh-Hant.md": {
       "bytes": 7062,
@@ -6923,8 +6923,8 @@
       "sha256": "b476d2681fcc4d3798a09d81deed0ea33731a3682f616fff7dcb3391e88f11d3"
     },
     "packs/lp/README.zh-Hans.md": {
-      "bytes": 5962,
-      "sha256": "6c17616e0f2ddffb469d5a5a80e2ee1f8a60f0ab08fab696b118a0e4edf537d7"
+      "bytes": 6787,
+      "sha256": "fcf81befc76ce8d75a406136f48fff4a49abd9a50e8ecfb7686479caef01598d"
     },
     "packs/lp/README.zh-Hant.md": {
       "bytes": 7182,
@@ -6951,8 +6951,8 @@
       "sha256": "a5943c0d03513f67554e5d19388f4fb6e846799e218f6e46298f956cee23f5bb"
     },
     "packs/lp2/README.zh-Hans.md": {
-      "bytes": 6995,
-      "sha256": "d3d6542d5c402aa2e2090cb13aeb89fe5c69e92c6d9fb2cba4d8737ce55f53d1"
+      "bytes": 7820,
+      "sha256": "9b5ddda0900ea5338492a4ce8b536859b0eb6c6c5c5b695bc3fc077874557908"
     },
     "packs/lp2/README.zh-Hant.md": {
       "bytes": 7771,
@@ -6979,8 +6979,8 @@
       "sha256": "19be65bed8073b25bf24a4368f0262e4e474a5628c714af443688daab0b1dde1"
     },
     "packs/lp3/README.zh-Hans.md": {
-      "bytes": 7513,
-      "sha256": "261b07e6b57933440362ff39c2dc514a9773880379d1ddf90278f75ee2acc72b"
+      "bytes": 8338,
+      "sha256": "8f3a2c067fbab2d19d64e8c961886b16a467699af41f7883f080986ad78f955e"
     },
     "packs/lp3/README.zh-Hant.md": {
       "bytes": 7678,
@@ -7007,8 +7007,8 @@
       "sha256": "cff42b3c000e744366cbbd7f2a6175d51b02fb289a286021631fb39db8311e3f"
     },
     "packs/motion/README.zh-Hans.md": {
-      "bytes": 5578,
-      "sha256": "f5a22f10818f1cad07872241e4a52a5c8534338c35fde876f0a340e26b39f0be"
+      "bytes": 6403,
+      "sha256": "50be3dcc3292da332d06be113dd8a9655770bf0c4a80757ad5a1af6fde9bb606"
     },
     "packs/motion/README.zh-Hant.md": {
       "bytes": 6373,
@@ -7035,8 +7035,8 @@
       "sha256": "523f4cd18e236b31e4fd7b35c060f7a335e1710ca350a8a5251f52c476a3a4ef"
     },
     "packs/motion2/README.zh-Hans.md": {
-      "bytes": 6004,
-      "sha256": "5f7e2c54ee223a490ca94d6be5d3d9f8d799cacd2d81985376651ee8da6b74f5"
+      "bytes": 6829,
+      "sha256": "2356bae29bc08beda8a82c629ac4fc0aad668d039dbd6b3e1b368da2ecc07fa6"
     },
     "packs/motion2/README.zh-Hant.md": {
       "bytes": 6692,
@@ -7063,8 +7063,8 @@
       "sha256": "1958d8b5b686c79fea62e6c805641eff9e360076f2435b78d8150033711b8ab8"
     },
     "packs/photo/README.zh-Hans.md": {
-      "bytes": 6044,
-      "sha256": "a7d8c6689347cf0d2d91c2dfd86c7ee0e62d5f812ccedd237f77ee8286c20610"
+      "bytes": 6869,
+      "sha256": "209dd07608497db877db7e936b0275568433331b08a5b5d6975277275ec184cf"
     },
     "packs/photo/README.zh-Hant.md": {
       "bytes": 7661,
@@ -7091,8 +7091,8 @@
       "sha256": "4d0cadc67ddb3328e875d0359b0e88d76c125309654d96426cd79b3b49ab1c44"
     },
     "packs/ui/README.zh-Hans.md": {
-      "bytes": 6070,
-      "sha256": "4b21bb900e11ba87893b2a75fea0fd07261d165f3d77a09572b1a1309d42a2a3"
+      "bytes": 6895,
+      "sha256": "0c8a88ff172065f6f2689323056f3b03de6c40b544fe178a8eb6eb7cf7be818c"
     },
     "packs/ui/README.zh-Hant.md": {
       "bytes": 6974,
