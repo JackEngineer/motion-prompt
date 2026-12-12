@@ -457,6 +457,7 @@ function packReadme(src, p, lang) {
     d.intro,
     '',
   ];
+  if (lang === 'zh-Hans') out.push('点击编号可打开在线中文动效。离线使用时，下载仓库后打开根目录的 `index.html`，按编号搜索。', '');
   const preview = `preview-${p.pack}${lang === 'zh-Hans' ? '-zh-Hans' : ''}.gif`;
   if (fs.existsSync(path.join(ROOT, 'assets', preview))) out.push(`![${tx(meta.title, lang)} ${d.preview}](../../assets/${preview})`, '');
   const withEn = lang !== BASE_LANG;
@@ -468,7 +469,7 @@ function packReadme(src, p, lang) {
     out.push(`|${Array(withEn ? 5 : 4).fill('---').join('|')}|`);
     for (const el of els) {
       const raw = meta.elements.find(e => e.slug === el.slug);
-      out.push(`| ${[`[#${el.id}](${lang === 'zh-Hans' ? '../../index.html?lang=zh-Hans' : SITE}#${el.id})`, `**${mdCell(tx(raw.name, lang))}**`, ...(withEn ? [mdCell(raw.name[BASE_LANG])] : []), mdCell(tx(raw.meaning, lang)), mdCell(tx(raw.ask, lang))].join(' | ')} |`);
+      out.push(`| ${[`[#${el.id}](${lang === 'zh-Hans' ? LOCALIZED_SITE + '?lang=zh-Hans' : SITE}#${el.id})`, `**${mdCell(tx(raw.name, lang))}**`, ...(withEn ? [mdCell(raw.name[BASE_LANG])] : []), mdCell(tx(raw.meaning, lang)), mdCell(tx(raw.ask, lang))].join(' | ')} |`);
     }
     out.push('');
   }
