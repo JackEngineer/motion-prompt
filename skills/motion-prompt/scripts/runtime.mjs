@@ -20,7 +20,7 @@ const RULES = [
 ];
 const ROOTS = ['index.html', 'found.html', 'LICENSE', 'assets', 'api', 'packs', 'examples', 'make-your-own', 'skills/motion-prompt', 'data/tags.zh-Hans.json'];
 const DENIED = /^(?:\.|node_modules$|runtime$|out$|output$|cache$|private$)/i;
-const REQUIRED = ['index.html', 'found.html', 'assets/site.js', 'assets/site.css', 'assets/catalog.js', 'assets/runtime.js', 'assets/found.js', 'assets/found.css', 'examples/found.json', 'api/v1/catalog.json', ...['zh-Hans', 'en', 'ja'].map((lang) => `api/v1/${lang}/catalog.tsv`)];
+const REQUIRED = ['index.html', 'found.html', 'assets/site.js', 'assets/locale-links.js', 'assets/site.css', 'assets/catalog.js', 'assets/runtime.js', 'assets/found.js', 'assets/found.css', 'examples/found.json', 'api/v1/catalog.json', ...['zh-Hans', 'en', 'ja'].map((lang) => `api/v1/${lang}/catalog.tsv`)];
 export const isPublicPath = (rel) => typeof rel === 'string' && !/[\\\0]/.test(rel) && rel === path.posix.normalize(rel) && !rel.split('/').some((part) => !part || DENIED.test(part)) && RULES.some((rule) => rule.test(rel));
 export const digest = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 

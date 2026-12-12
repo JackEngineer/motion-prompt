@@ -15,6 +15,8 @@ import { fileURLToPath } from 'node:url';
 
 const SITE = 'https://showheyohtaki.github.io/motion-prompt/';
 const REPO = 'https://github.com/showheyohtaki/motion-prompt';
+const LOCALIZED_SITE = 'https://jackengineer.github.io/motion-prompt/';
+const LOCALIZED_REPO = 'https://github.com/JackEngineer/motion-prompt';
 const LICENCE = 'MIT License (c) 2026 Shohei Ohtaki';
 const VERSION = 1;
 const LANGS = ['ja', 'en', 'zh-Hans'];   // languages of the API folders and the copyable prompt
@@ -298,7 +300,7 @@ for (const d of fs.readdirSync(path.join(ROOT, 'packs')).sort()) {
     if (fs.existsSync(fp)) contentHash.update(d + '/' + f + '\0').update(fs.readFileSync(fp));
   }
 }
-const catalog = { version: `${VERSION}.${contentHash.digest('hex').slice(0, 10)}`, site: SITE, repo: REPO, count: 0, packs: [], elements: [] };
+const catalog = { version: `${VERSION}.${contentHash.digest('hex').slice(0, 10)}`, site: LOCALIZED_SITE, repo: LOCALIZED_REPO, upstream: { site: SITE, repo: REPO }, count: 0, packs: [], elements: [] };
 const codeById = {};
 let n = 0;
 for (const p of packs) {
@@ -400,7 +402,7 @@ const tsvCell = s => String(s).replace(/[\t\r\n]+/g, ' ').trim();
 function catalogTsv(lang) {
   const columns = 'id\tpack\tcategory\ttitle\ttags\tsummary';
   const head = lang === 'zh-Hans'
-    ? `# Motion Prompt 目录（简体中文）· ${catalog.count} 个元素 · ${SITE} · 列：${columns}`
+    ? `# Motion Prompt 目录（简体中文）· ${catalog.count} 个元素 · ${LOCALIZED_SITE} · 列：${columns}`
     : `# Motion Prompt catalog (${lang}) · ${catalog.count} elements · ${SITE} · columns: ${columns}`;
   const rows = catalog.elements.map(el => {
     const cat = packOf[el.pack].categories.find(c => c.slug === el.category);

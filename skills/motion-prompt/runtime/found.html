@@ -39,10 +39,10 @@
 
 <header class="top">
   <div class="wrap top-in">
-    <a class="logo" href="./" aria-label="Motion Prompt">Motion Prompt</a>
+    <a class="logo" href="./" data-cross-page="./" aria-label="Motion Prompt">Motion Prompt</a>
     <nav class="top-nav" aria-label="站内导航" data-t-attr="aria-label:navLabel">
-      <a class="top-link top-how" href="./" data-t="navGallery">示例库</a>
-      <a class="top-link" href="found.html" aria-current="page" data-t="navFound">社区案例</a>
+      <a class="top-link top-how" href="./" data-cross-page="./" data-t="navGallery">示例库</a>
+      <a class="top-link" href="found.html" data-cross-page="found.html" aria-current="page" data-t="navFound">社区案例</a>
       <a class="top-link top-gh" href="https://github.com/JackEngineer/motion-prompt" rel="noopener">GitHub</a>
       <div class="seg" role="group" aria-label="语言" data-t-attr="aria-label:langLabel">
         <button type="button" class="seg-b" data-lang="zh-Hans" aria-pressed="true" aria-label="简体中文">中文</button>
@@ -98,10 +98,10 @@
   <div class="wrap foot-in">
     <p><strong>Motion Prompt</strong> · MIT 许可证 · <span data-t="author">作者</span> <span data-t="authorName">Shohei Ohtaki</span>（<a href="https://x.com/showheyohtaki" rel="noopener">@showheyohtaki</a>）</p>
     <p class="foot-links">
-      <a href="README.zh-Hans.md" data-href-en="https://github.com/JackEngineer/motion-prompt/blob/main/README.en.md#why-i-made-this" rel="noopener" data-href-zh-Hans="README.zh-Hans.md" data-t="whyLink">创作缘由</a>
-      <a href="packs/README.zh-Hans.md" data-href-en="packs/README.md" rel="noopener" data-href-zh-Hans="packs/README.zh-Hans.md" data-t="listLink">术语列表</a>
-      <a href="make-your-own/README.zh-Hans.md" data-href-en="https://github.com/showheyohtaki/motion-prompt/tree/main/make-your-own" rel="noopener" data-href-zh-Hans="make-your-own/README.zh-Hans.md" data-t="makeLink">制作自己的领域或语言版本</a>
-      <a href="CONTRIBUTING.zh-Hans.md" data-href-en="https://github.com/showheyohtaki/motion-prompt/blob/main/CONTRIBUTING.md" data-href-zh-Hans="CONTRIBUTING.zh-Hans.md" rel="noopener" data-t="addLink">贡献你所在领域的术语</a>
+      <a href="README.zh-Hans.md" data-href-en="https://github.com/JackEngineer/motion-prompt/blob/main/README.en.md#why-i-made-this" rel="noopener" data-href-zh-Hans="README.zh-Hans.md#原作者的创作缘由" data-readable-doc data-t="whyLink">创作缘由</a>
+      <a href="packs/README.zh-Hans.md" data-href-en="packs/README.md" rel="noopener" data-href-zh-Hans="packs/README.zh-Hans.md" data-readable-doc data-t="listLink">术语列表</a>
+      <a href="make-your-own/README.zh-Hans.md" data-href-en="https://github.com/showheyohtaki/motion-prompt/tree/main/make-your-own" rel="noopener" data-href-zh-Hans="make-your-own/README.zh-Hans.md" data-readable-doc data-t="makeLink">制作自己的领域或语言版本</a>
+      <a href="CONTRIBUTING.zh-Hans.md" data-href-en="https://github.com/showheyohtaki/motion-prompt/blob/main/CONTRIBUTING.md" data-href-zh-Hans="CONTRIBUTING.zh-Hans.md" rel="noopener" data-readable-doc data-t="addLink">贡献你所在领域的术语</a>
     </p>
     <p class="foot-remove"><span data-t="removeP1">如需删除或更正收录内容，请使用</span><a href="https://github.com/JackEngineer/motion-prompt/issues/new?template=3-removal.yml" rel="noopener" data-t="removeLink">GitHub Issue 表单</a><span data-t="removeP2">提交申请，核实后会尽快处理。</span></p>
     <p class="foot-thanks"><span data-t="thanks1">动态示例配合可复制提示词的形式受到</span> <a href="https://lucianlabs.dev/uxui-prompt/" rel="noopener">Lucian UX/UI Prompt</a> <span data-t="thanks2">的启发，感谢原作者。</span></p>
@@ -110,6 +110,7 @@
 
 <p class="sr" id="live" role="status" aria-live="polite"></p>
 
+<script src="assets/locale-links.js"></script>
 <script src="assets/found.js"></script>
 </body>
 </html>
